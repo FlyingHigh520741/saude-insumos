@@ -83,7 +83,27 @@ O modelo de dados, o diagrama ER e a explicação das consultas estão em [`docs
 
 ### 2. API
 
-_A definir._
+A senha do banco não fica no código nem no repositório. Configure a string de conexão uma única vez com o `user-secrets` do .NET (troque `SUA_SENHA` pela senha do seu PostgreSQL):
+
+```bash
+cd api/src/SaudeInsumos.Api
+dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5432;Database=saude_insumos;Username=postgres;Password=SUA_SENHA"
+```
+
+Depois, para subir a API:
+
+```bash
+dotnet run
+```
+
+A API sobe em `http://localhost:5035`. O Swagger, com todos os endpoints e exemplos, fica em **http://localhost:5035/swagger**. O arquivo [`SaudeInsumos.Api.http`](api/src/SaudeInsumos.Api/SaudeInsumos.Api.http) traz requisições prontas para testar pelo editor.
+
+| Recurso | Endpoints |
+|---|---|
+| Unidades | `GET /api/unidades` · `GET /api/unidades/{id}` · `POST /api/unidades` · `PUT /api/unidades/{id}` · `DELETE /api/unidades/{id}` |
+| Itens | `GET /api/itens` · `GET /api/itens/{id}` · `POST /api/itens` · `PUT /api/itens/{id}` · `DELETE /api/itens/{id}` |
+
+Camadas, de fora para dentro: `Controllers` (HTTP) → `Services` (regras de negócio) → `Repositories` (acesso a dados) → `Data/AppDbContext` (EF Core sobre as tabelas do `schema.sql`). Erros seguem o padrão ProblemDetails, com status 400, 404 e 409 conforme o caso.
 
 3. **Simulador IoT** — _a definir_
 ### 3. Simulador IoT

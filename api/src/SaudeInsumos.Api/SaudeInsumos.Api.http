@@ -1,0 +1,86 @@
+# Requisições de exemplo. Abra no Visual Studio, no Rider ou no VS Code com a
+# extensão REST Client e clique em "Send Request" acima de cada uma.
+# A documentação completa está no Swagger: http://localhost:5035/swagger
+
+@api = http://localhost:5035/api
+
+### Lista as unidades ativas
+GET {{api}}/unidades
+
+### Filtra por tipo e cidade
+GET {{api}}/unidades?tipo=ONG&cidade=são paulo
+
+### Busca uma unidade
+GET {{api}}/unidades/1
+
+### Cadastra uma unidade (201)
+POST {{api}}/unidades
+Content-Type: application/json
+
+{
+  "nome": "UBS Parque das Árvores",
+  "tipo": "POSTO_SAUDE",
+  "endereco": "Rua das Palmeiras, 300",
+  "bairro": "Parque das Árvores",
+  "cidade": "São Paulo",
+  "uf": "SP",
+  "telefone": "(11) 3000-1003",
+  "horarioFuncionamento": "Seg a sex, 7h às 19h"
+}
+
+### Dados inválidos (400)
+POST {{api}}/unidades
+Content-Type: application/json
+
+{
+  "nome": "A",
+  "uf": "SPX"
+}
+
+### Atualiza e desativa a unidade 5 (200)
+PUT {{api}}/unidades/5
+Content-Type: application/json
+
+{
+  "nome": "UBS Parque das Árvores",
+  "tipo": "POSTO_SAUDE",
+  "endereco": "Rua das Palmeiras, 310",
+  "bairro": "Parque das Árvores",
+  "cidade": "São Paulo",
+  "uf": "SP",
+  "ativo": false
+}
+
+### Exclui unidade com estoque (409)
+DELETE {{api}}/unidades/1
+
+### Exclui a unidade 5 (204)
+DELETE {{api}}/unidades/5
+
+### Busca itens pelo nome
+GET {{api}}/itens?busca=insulina
+
+### Filtra itens por categoria
+GET {{api}}/itens?categoria=CESTA_BASICA
+
+### Cadastra um item (201)
+POST {{api}}/itens
+Content-Type: application/json
+
+{
+  "nome": "Amoxicilina 500 mg",
+  "categoria": "MEDICAMENTO",
+  "unidadeMedida": "caixa",
+  "descricao": "Antibiótico, caixa com 21 cápsulas",
+  "requerRefrigeracao": false
+}
+
+### Item com nome já existente (409)
+POST {{api}}/itens
+Content-Type: application/json
+
+{
+  "nome": "DIPIRONA 500 MG",
+  "categoria": "MEDICAMENTO",
+  "unidadeMedida": "caixa"
+}
