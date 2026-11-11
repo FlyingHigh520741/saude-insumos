@@ -66,7 +66,11 @@ Para ver as consultas de uso:
 psql -U postgres -d saude_insumos -f database/consultas.sql
 ```
 
-> No Windows, se `psql` não for reconhecido, use o caminho completo: `"C:\Program Files\PostgreSQL\18\bin\psql.exe"`. Se os acentos aparecerem trocados no terminal, execute antes `chcp 65001`.
+> **No Windows (PowerShell)**, se `psql` não for reconhecido, crie um atalho antes dos comandos acima:
+> ```powershell
+> Set-Alias psql "C:\Program Files\PostgreSQL\18\bin\psql.exe"
+> ```
+> Os dados são gravados com acentos corretos em qualquer terminal. Se só a *exibição* das consultas aparecer com acentos trocados, execute `chcp 65001` antes.
 
 O `schema.sql` pode ser executado de novo a qualquer momento: ele apaga e recria as tabelas. Depois dele, rode o `seed.sql` outra vez.
 

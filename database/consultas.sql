@@ -8,6 +8,10 @@
 --   caso contrário                  -> DISPONIVEL
 -- =============================================================================
 
+-- Os scripts estão em UTF-8. Isto evita acentos trocados quando o terminal
+-- (comum no Windows) usa outra codificação.
+SET client_encoding = 'UTF8';
+
 
 -- 1) CIDADÃO: "Onde encontro insulina hoje?"
 --    Unidades ativas que têm o item, com a situação e quando o estoque foi

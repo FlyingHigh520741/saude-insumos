@@ -10,6 +10,10 @@
 -- Chave de cada sensor (usada pelo simulador IoT): dev-<codigo do sensor>
 -- =============================================================================
 
+-- Os scripts estão em UTF-8. Isto evita acentos trocados quando o terminal
+-- (comum no Windows) usa outra codificação.
+SET client_encoding = 'UTF8';
+
 BEGIN;
 
 -- -----------------------------------------------------------------------------

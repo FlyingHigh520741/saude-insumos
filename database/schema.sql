@@ -7,6 +7,10 @@
 -- remove e recria todas as tabelas.
 -- =============================================================================
 
+-- Os scripts estão em UTF-8. Isto evita acentos trocados quando o terminal
+-- (comum no Windows) usa outra codificação.
+SET client_encoding = 'UTF8';
+
 -- Extensão usada no seed.sql para gerar hashes BCrypt das senhas de demonstração
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
