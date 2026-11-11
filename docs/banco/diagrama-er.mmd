@@ -1,0 +1,85 @@
+erDiagram
+    UNIDADE ||--o{ ESTOQUE : "mantém"
+    ITEM    ||--o{ ESTOQUE : "está em"
+    UNIDADE ||--o{ SENSOR  : "possui"
+    UNIDADE |o--o{ USUARIO : "é gerida por"
+    SENSOR  ||--o{ LEITURA : "registra"
+    SENSOR  ||--o{ ALERTA  : "gera"
+    LEITURA ||--o| ALERTA  : "dispara"
+    USUARIO |o--o{ ALERTA  : "resolve"
+
+    UNIDADE {
+        int         id PK
+        varchar     nome UK "UK com cidade"
+        varchar     tipo "POSTO_SAUDE | ONG"
+        varchar     endereco
+        varchar     bairro
+        varchar     cidade
+        char        uf
+        varchar     telefone
+        varchar     horario_funcionamento
+        boolean     ativo
+        timestamptz criado_em
+    }
+
+    ITEM {
+        int     id PK
+        varchar nome UK
+        varchar categoria "MEDICAMENTO | CESTA_BASICA | ALIMENTO | HIGIENE"
+        varchar unidade_medida
+        varchar descricao
+        boolean requer_refrigeracao
+        boolean ativo
+    }
+
+    USUARIO {
+        int         id PK
+        varchar     nome
+        varchar     email UK
+        varchar     senha_hash "BCrypt"
+        varchar     perfil "CIDADAO | GESTOR | ADMIN"
+        int         unidade_id FK "obrigatório só para GESTOR"
+        boolean     ativo
+        timestamptz criado_em
+    }
+
+    ESTOQUE {
+        int         id PK
+        int         unidade_id FK "UK com item_id"
+        int         item_id FK
+        int         quantidade ">= 0"
+        int         quantidade_minima ">= 0"
+        timestamptz atualizado_em
+    }
+
+    SENSOR {
+        int         id PK
+        int         unidade_id FK
+        varchar     codigo UK
+        varchar     tipo "TEMPERATURA | UMIDADE"
+        varchar     local
+        numeric     limite_minimo "menor que limite_maximo"
+        numeric     limite_maximo
+        char        chave_api_hash "SHA-256"
+        boolean     ativo
+        timestamptz criado_em
+    }
+
+    LEITURA {
+        bigint      id PK
+        int         sensor_id FK
+        numeric     valor
+        timestamptz registrado_em
+    }
+
+    ALERTA {
+        int         id PK
+        int         sensor_id FK "um ABERTO por sensor"
+        bigint      leitura_id FK,UK
+        varchar     tipo "ACIMA_DO_LIMITE | ABAIXO_DO_LIMITE"
+        varchar     status "ABERTO | RESOLVIDO"
+        timestamptz aberto_em
+        timestamptz resolvido_em
+        int         resolvido_por FK
+        varchar     observacao
+    }

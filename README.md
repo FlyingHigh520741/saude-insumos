@@ -43,11 +43,60 @@ Um domínio só: as entidades do banco são os recursos da API, e o app consome 
 
 > Esta seção é preenchida conforme cada parte entra no repositório. Regra do projeto: cada parte precisa rodar seguindo **apenas** este README.
 
-1. **Banco de dados** — _a definir_
-2. **API** — _a definir_
+### Pré-requisitos
+
+| Ferramenta | Versão usada |
+|---|---|
+| PostgreSQL | 18 (funciona a partir da 14) |
+| .NET SDK | 10 |
+
+### 1. Banco de dados
+
+Com o PostgreSQL rodando, abra um terminal na raiz do projeto e execute (troque o usuário se não for `postgres`; a senha será pedida a cada comando):
+
+```bash
+psql -U postgres -c "CREATE DATABASE saude_insumos"
+psql -U postgres -d saude_insumos -f database/schema.sql
+psql -U postgres -d saude_insumos -f database/seed.sql
+```
+
+Para ver as consultas de uso:
+
+```bash
+psql -U postgres -d saude_insumos -f database/consultas.sql
+```
+
+> No Windows, se `psql` não for reconhecido, use o caminho completo: `"C:\Program Files\PostgreSQL\18\bin\psql.exe"`. Se os acentos aparecerem trocados no terminal, execute antes `chcp 65001`.
+
+O `schema.sql` pode ser executado de novo a qualquer momento: ele apaga e recria as tabelas. Depois dele, rode o `seed.sql` outra vez.
+
+**Usuários de demonstração** (senha `Senha@123` para todos):
+
+| Perfil | E-mail |
+|---|---|
+| Admin | `admin@saudeinsumos.org` |
+| Gestor da UBS Vila Esperança | `gestor.ubs@saudeinsumos.org` |
+| Gestor da ONG Mesa Solidária | `gestor.ong@saudeinsumos.org` |
+| Cidadão | `maria@email.com` |
+
+O modelo de dados, o diagrama ER e a explicação das consultas estão em [`docs/banco/modelo-de-dados.md`](docs/banco/modelo-de-dados.md).
+
+### 2. API
+
+_A definir._
+
 3. **Simulador IoT** — _a definir_
-4. **App mobile** — _a definir_
-5. **Testes** — _a definir_
+### 3. Simulador IoT
+
+_A definir._
+
+### 4. App mobile
+
+_A definir._
+
+### 5. Testes
+
+_A definir._
 
 ## Integrantes
 
