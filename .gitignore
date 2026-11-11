@@ -1,0 +1,54 @@
+# Enunciado da FIAP (material da faculdade, não redistribuir no repositório)
+*.pptx_RevFinal.pdf
+
+# Segredos e configuração local
+.env
+.env.*
+!.env.example
+appsettings.Development.json
+appsettings.Local.json
+*.pfx
+*.keystore
+*.jks
+local.properties
+
+# .NET (api/)
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+coverage*/
+*.trx
+
+# Android / Gradle (mobile/)
+.gradle/
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.iml
+.idea/
+.kotlin/
+
+# Python (iot/)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Node (caso o simulador seja em JS)
+node_modules/
+
+# SO / editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json
+
+# Pacote de entrega gerado
+*.zip
