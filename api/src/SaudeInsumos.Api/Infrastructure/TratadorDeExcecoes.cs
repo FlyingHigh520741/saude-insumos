@@ -21,7 +21,8 @@ public sealed class TratadorDeExcecoes(
         {
             NaoEncontradoException e => (StatusCodes.Status404NotFound, "Recurso não encontrado", e.Message),
             ConflitoException e => (StatusCodes.Status409Conflict, "Conflito", e.Message),
-            NaoAutorizadoException e => (StatusCodes.Status401Unauthorized, "Não autorizado", e.Message),
+            DadosInvalidosException e => (StatusCodes.Status400BadRequest, "Dados inválidos", e.Message),
+            NaoAutorizadoException e => (StatusCodes.Status401Unauthorized, "Não autenticado", e.Message),
 
             // Rede de segurança: se duas requisições passarem juntas pela validação do Service,
             // a constraint do banco ainda barra, e o cliente recebe 409 em vez de 500.

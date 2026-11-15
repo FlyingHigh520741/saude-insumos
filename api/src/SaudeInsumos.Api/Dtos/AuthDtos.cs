@@ -26,6 +26,20 @@ public class RegistroRequest
     public string Senha { get; init; } = string.Empty;
 }
 
+/// <summary>Dados para o admin cadastrar um usuário de qualquer perfil.</summary>
+// Herda nome, e-mail e senha (com as mesmas validações) do cadastro do cidadão.
+public class NovoUsuarioRequest : RegistroRequest
+{
+    /// <summary>CIDADAO, GESTOR ou ADMIN.</summary>
+    /// <example>GESTOR</example>
+    [Required(ErrorMessage = "O perfil é obrigatório (CIDADAO, GESTOR ou ADMIN).")]
+    public PerfilUsuario? Perfil { get; init; }
+
+    /// <summary>Obrigatório para GESTOR (a unidade que ele administra). Deve ficar vazio nos outros perfis.</summary>
+    /// <example>2</example>
+    public int? UnidadeId { get; init; }
+}
+
 /// <summary>E-mail e senha para entrar no sistema.</summary>
 public class LoginRequest
 {

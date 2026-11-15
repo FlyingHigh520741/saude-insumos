@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.JsonWebTokens;
@@ -38,6 +39,7 @@ builder.Services.AddScoped<IUnidadeService, UnidadeService>();
 builder.Services.AddScoped<IItemService, ItemService>();
 builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IUsuarioService, UsuarioService>();
 builder.Services.AddSingleton<IGeradorDeToken, GeradorDeToken>();
 
 // ---------------------------------------------------------------------------
@@ -69,8 +71,15 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             NameClaimType = JwtRegisteredClaimNames.Name,
             RoleClaimType = ClaimsDoToken.Perfil
         };
+        // 401 e 403 em português, no mesmo formato dos outros erros
+        o.Events = RespostasDeAutenticacao.Eventos();
     });
-builder.Services.AddAuthorization();
+
+// Seguro por padrão: todo endpoint exige login, a menos que tenha [AllowAnonymous].
+// Um endpoint novo esquecido sem [Authorize] já nasce protegido.
+builder.Services.AddAuthorization(o => o.FallbackPolicy = new AuthorizationPolicyBuilder()
+    .RequireAuthenticatedUser()
+    .Build());
 
 // ---------------------------------------------------------------------------
 // Controllers, JSON e tratamento de erros
@@ -121,10 +130,8 @@ builder.Services.AddSwaggerGen(c =>
         BearerFormat = "JWT",
         Description = "Faça login em POST /api/auth/login e cole aqui só o token (sem a palavra Bearer)."
     });
-    c.AddSecurityRequirement(documento => new OpenApiSecurityRequirement
-    {
-        [new OpenApiSecuritySchemeReference("Bearer", documento)] = []
-    });
+    // Cadeado só nas rotas que exigem token
+    c.OperationFilter<SegurancaNoSwagger>();
 });
 
 var app = builder.Build();
@@ -137,7 +144,7 @@ if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI(c => c.DocumentTitle = "Saúde & Insumos API");
-    app.MapGet("/", () => Results.Redirect("/swagger")).ExcludeFromDescription();
+    app.MapGet("/", () => Results.Redirect("/swagger")).ExcludeFromDescription().AllowAnonymous();
 }
 
 // Primeiro descobre quem é o usuário (token), depois confere se ele pode acessar

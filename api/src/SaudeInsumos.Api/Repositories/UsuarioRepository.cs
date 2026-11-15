@@ -7,6 +7,14 @@ namespace SaudeInsumos.Api.Repositories;
 // O e-mail é gravado sempre em minúsculas (regra do banco), então a busca é por igualdade.
 public class UsuarioRepository(AppDbContext db) : IUsuarioRepository
 {
+    public Task<List<Usuario>> ListarAsync(PerfilUsuario? perfil)
+    {
+        var consulta = db.Usuarios.AsNoTracking().AsQueryable();
+        if (perfil.HasValue)
+            consulta = consulta.Where(u => u.Perfil == perfil.Value);
+        return consulta.OrderBy(u => u.Nome).ToListAsync();
+    }
+
     public Task<Usuario?> ObterPorEmailAsync(string email) =>
         db.Usuarios.AsNoTracking().FirstOrDefaultAsync(u => u.Email == email);
 

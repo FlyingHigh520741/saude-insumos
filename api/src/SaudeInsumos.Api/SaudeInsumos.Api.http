@@ -1,11 +1,24 @@
 # Requisições de exemplo. Abra no Visual Studio, no Rider ou no VS Code com a
 # extensão REST Client e clique em "Send Request" acima de cada uma.
 # A documentação completa está no Swagger: http://localhost:5035/swagger
+#
+# Toda a API exige login. Rode primeiro os dois logins abaixo: as outras
+# requisições usam os tokens que eles devolvem.
 
 @api = http://localhost:5035/api
 
-### Login da cidadã de demonstração (200, devolve o token)
-# @name login
+### Login do admin (200, devolve o token)
+# @name admin
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@saudeinsumos.org",
+  "senha": "Senha@123"
+}
+
+### Login da cidadã (200, devolve o token)
+# @name cidada
 POST {{api}}/auth/login
 Content-Type: application/json
 
@@ -14,12 +27,15 @@ Content-Type: application/json
   "senha": "Senha@123"
 }
 
-### Dados do usuário logado: usa o token do login acima (200)
+@tokenAdmin = {{admin.response.body.token}}
+@tokenCidada = {{cidada.response.body.token}}
+
+### Dados do usuário logado (200)
 GET {{api}}/auth/eu
-Authorization: Bearer {{login.response.body.token}}
+Authorization: Bearer {{tokenCidada}}
 
 ### Sem token (401)
-GET {{api}}/auth/eu
+GET {{api}}/unidades
 
 ### Senha errada (401, mesma mensagem de e-mail inexistente)
 POST {{api}}/auth/login
@@ -50,18 +66,36 @@ Content-Type: application/json
   "senha": "abcdefgh"
 }
 
-### Lista as unidades ativas
+### Lista as unidades ativas (200, qualquer perfil)
 GET {{api}}/unidades
+Authorization: Bearer {{tokenCidada}}
 
 ### Filtra por tipo e cidade
 GET {{api}}/unidades?tipo=ONG&cidade=são paulo
+Authorization: Bearer {{tokenCidada}}
 
 ### Busca uma unidade
 GET {{api}}/unidades/1
+Authorization: Bearer {{tokenCidada}}
 
-### Cadastra uma unidade (201)
+### Cidadã tentando cadastrar unidade (403)
 POST {{api}}/unidades
 Content-Type: application/json
+Authorization: Bearer {{tokenCidada}}
+
+{
+  "nome": "UBS Parque das Árvores",
+  "tipo": "POSTO_SAUDE",
+  "endereco": "Rua das Palmeiras, 300",
+  "bairro": "Parque das Árvores",
+  "cidade": "São Paulo",
+  "uf": "SP"
+}
+
+### Admin cadastra uma unidade (201)
+POST {{api}}/unidades
+Content-Type: application/json
+Authorization: Bearer {{tokenAdmin}}
 
 {
   "nome": "UBS Parque das Árvores",
@@ -77,6 +111,7 @@ Content-Type: application/json
 ### Dados inválidos (400)
 POST {{api}}/unidades
 Content-Type: application/json
+Authorization: Bearer {{tokenAdmin}}
 
 {
   "nome": "A",
@@ -86,6 +121,7 @@ Content-Type: application/json
 ### Atualiza e desativa a unidade 5 (200)
 PUT {{api}}/unidades/5
 Content-Type: application/json
+Authorization: Bearer {{tokenAdmin}}
 
 {
   "nome": "UBS Parque das Árvores",
@@ -99,19 +135,24 @@ Content-Type: application/json
 
 ### Exclui unidade com estoque (409)
 DELETE {{api}}/unidades/1
+Authorization: Bearer {{tokenAdmin}}
 
 ### Exclui a unidade 5 (204)
 DELETE {{api}}/unidades/5
+Authorization: Bearer {{tokenAdmin}}
 
 ### Busca itens pelo nome
 GET {{api}}/itens?busca=insulina
+Authorization: Bearer {{tokenCidada}}
 
 ### Filtra itens por categoria
 GET {{api}}/itens?categoria=CESTA_BASICA
+Authorization: Bearer {{tokenCidada}}
 
 ### Cadastra um item (201)
 POST {{api}}/itens
 Content-Type: application/json
+Authorization: Bearer {{tokenAdmin}}
 
 {
   "nome": "Amoxicilina 500 mg",
@@ -124,9 +165,43 @@ Content-Type: application/json
 ### Item com nome já existente (409)
 POST {{api}}/itens
 Content-Type: application/json
+Authorization: Bearer {{tokenAdmin}}
 
 {
   "nome": "DIPIRONA 500 MG",
   "categoria": "MEDICAMENTO",
   "unidadeMedida": "caixa"
+}
+
+### Lista os gestores (200, só admin)
+GET {{api}}/usuarios?perfil=GESTOR
+Authorization: Bearer {{tokenAdmin}}
+
+### Cidadã tentando listar usuários (403)
+GET {{api}}/usuarios
+Authorization: Bearer {{tokenCidada}}
+
+### Admin cadastra o gestor da UBS Jardim das Flores (201)
+POST {{api}}/usuarios
+Content-Type: application/json
+Authorization: Bearer {{tokenAdmin}}
+
+{
+  "nome": "Paulo Lima",
+  "email": "gestor.ubs2@saudeinsumos.org",
+  "senha": "Senha@123",
+  "perfil": "GESTOR",
+  "unidadeId": 2
+}
+
+### Gestor sem unidade (400)
+POST {{api}}/usuarios
+Content-Type: application/json
+Authorization: Bearer {{tokenAdmin}}
+
+{
+  "nome": "Paulo Lima",
+  "email": "gestor.sem.unidade@saudeinsumos.org",
+  "senha": "Senha@123",
+  "perfil": "GESTOR"
 }
