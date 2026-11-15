@@ -109,12 +109,15 @@ A API sobe em `http://localhost:5035`. O Swagger, com todos os endpoints e exemp
 | Recurso | Endpoints |
 |---|---|
 | Autenticação | `POST /api/auth/registrar` · `POST /api/auth/login` · `GET /api/auth/eu` |
+| Usuários (admin) | `GET /api/usuarios` · `GET /api/usuarios/{id}` · `POST /api/usuarios` |
 | Unidades | `GET /api/unidades` · `GET /api/unidades/{id}` · `POST /api/unidades` · `PUT /api/unidades/{id}` · `DELETE /api/unidades/{id}` |
 | Itens | `GET /api/itens` · `GET /api/itens/{id}` · `POST /api/itens` · `PUT /api/itens/{id}` · `DELETE /api/itens/{id}` |
 
-**Login.** `POST /api/auth/login` com um dos usuários de demonstração (ex.: `maria@email.com` / `Senha@123`) devolve um token JWT válido por 2 horas. Nas rotas protegidas, envie o token no cabeçalho `Authorization: Bearer {token}`. No Swagger, clique em **Authorize** e cole só o token. As senhas são guardadas apenas como hash BCrypt.
+**Login.** Toda a API exige login, exceto cadastro e login. `POST /api/auth/login` com um dos usuários de demonstração (ex.: `admin@saudeinsumos.org` / `Senha@123`) devolve um token JWT válido por 2 horas. Envie o token no cabeçalho `Authorization: Bearer {token}`. No Swagger, clique em **Authorize** e cole só o token. As senhas são guardadas apenas como hash BCrypt.
 
-Camadas, de fora para dentro: `Controllers` (HTTP) → `Services` (regras de negócio) → `Repositories` (acesso a dados) → `Data/AppDbContext` (EF Core sobre as tabelas do `schema.sql`). Erros seguem o padrão ProblemDetails, com status 400, 401, 404 e 409 conforme o caso.
+**Perfis.** Cidadão e gestor consultam unidades e itens; só o admin cadastra, edita e exclui, e só ele gerencia usuários. A tabela completa está em [`docs/seguranca/permissoes.md`](docs/seguranca/permissoes.md).
+
+Camadas, de fora para dentro: `Controllers` (HTTP) → `Services` (regras de negócio) → `Repositories` (acesso a dados) → `Data/AppDbContext` (EF Core sobre as tabelas do `schema.sql`). Erros seguem o padrão ProblemDetails, com status 400, 401, 403, 404 e 409 conforme o caso.
 
 ### 3. Simulador IoT
 
@@ -140,8 +143,11 @@ _Link público a preencher (YouTube, Drive ou Vimeo — testar em aba anônima).
 
 ## Uso de IA generativa
 
-_Seção obrigatória pelas regras da GS: listar as ferramentas usadas e para quê. Todo código e texto gerado com apoio de IA deve ser revisado e compreendido pelo grupo antes de entrar no repositório._
-
 | Ferramenta | Para que foi usada |
 |---|---|
-| _a preencher_ | _a preencher_ |
+| Claude (Anthropic), pelo Claude Code no VS Code | Planejamento das sprints e das issues do GitHub |
+| | Geração de código da API (C#) e dos scripts SQL, a partir das decisões do grupo sobre o domínio e as regras de negócio |
+| | Revisão de código, explicação de erros e sugestões de segurança |
+| | Redação de documentação (README, modelo de dados, permissões) |
+
+Todo código gerado com apoio da IA foi revisado, executado e testado pelo grupo antes de entrar no repositório. As evidências dos testes estão em [`docs/evidencias/`](docs/evidencias/).

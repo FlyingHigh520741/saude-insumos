@@ -7,13 +7,6 @@ namespace SaudeInsumos.Api.Services;
 
 public class AuthService(IUsuarioRepository repositorio, IGeradorDeToken geradorDeToken) : IAuthService
 {
-    // Custo do BCrypt: cada +1 dobra o tempo para calcular o hash (e para quem tenta adivinhar a senha).
-    private const int CustoBcrypt = 11;
-
-    // Hash de uma senha qualquer, conferido quando o e-mail não existe. Assim o login leva
-    // o mesmo tempo nos dois casos e não revela, pela demora, quais e-mails têm conta.
-    private static readonly string HashFicticio = BCrypt.Net.BCrypt.HashPassword("hash-ficticio", CustoBcrypt);
-
     private const string CredenciaisInvalidas = "E-mail ou senha inválidos.";
 
     /// <summary>Cria a conta de um cidadão. Gestores e administradores são criados pelo admin.</summary>
@@ -28,8 +21,7 @@ public class AuthService(IUsuarioRepository repositorio, IGeradorDeToken gerador
         {
             Nome = request.Nome,
             Email = email,
-            // BCrypt gera um salt aleatório e o guarda dentro do próprio hash
-            SenhaHash = BCrypt.Net.BCrypt.HashPassword(request.Senha, CustoBcrypt),
+            SenhaHash = HashDeSenha.Gerar(request.Senha),
             Perfil = PerfilUsuario.Cidadao
         };
 
@@ -41,8 +33,8 @@ public class AuthService(IUsuarioRepository repositorio, IGeradorDeToken gerador
     {
         var usuario = await repositorio.ObterPorEmailAsync(request.Email.ToLowerInvariant());
 
-        // Confere a senha sempre, mesmo sem usuário (ver HashFicticio)
-        var senhaConfere = BCrypt.Net.BCrypt.Verify(request.Senha, usuario?.SenhaHash ?? HashFicticio);
+        // Confere a senha sempre, mesmo sem usuário: o tempo de resposta é o mesmo nos dois casos
+        var senhaConfere = HashDeSenha.Conferir(request.Senha, usuario?.SenhaHash);
 
         // A mesma mensagem para e-mail inexistente, senha errada e conta desativada
         if (usuario is null || !senhaConfere || !usuario.Ativo)

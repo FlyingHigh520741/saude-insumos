@@ -1,12 +1,16 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SaudeInsumos.Api.Dtos;
+using SaudeInsumos.Api.Infrastructure;
 using SaudeInsumos.Api.Models;
 using SaudeInsumos.Api.Services;
 
 namespace SaudeInsumos.Api.Controllers;
 
 /// <summary>Medicamentos, cestas básicas, alimentos e itens de higiene.</summary>
+// Leitura: qualquer usuário logado. Cadastro, edição e exclusão: só ADMIN.
 [ApiController]
+[Authorize]
 [Route("api/itens")]
 [Produces("application/json")]
 public class ItensController(IItemService service) : ControllerBase
@@ -30,6 +34,7 @@ public class ItensController(IItemService service) : ControllerBase
 
     /// <summary>Cadastra um item.</summary>
     [HttpPost]
+    [Authorize(Roles = Perfis.Admin)]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
@@ -41,6 +46,7 @@ public class ItensController(IItemService service) : ControllerBase
 
     /// <summary>Atualiza todos os dados de um item.</summary>
     [HttpPut("{id:int}")]
+    [Authorize(Roles = Perfis.Admin)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -50,6 +56,7 @@ public class ItensController(IItemService service) : ControllerBase
 
     /// <summary>Exclui um item que não está em nenhum estoque. Caso contrário, devolve 409.</summary>
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = Perfis.Admin)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]

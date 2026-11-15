@@ -2,6 +2,8 @@
 
 Prints dos testes manuais executados pelo Swagger (`http://localhost:5035/swagger`), com o banco recém-criado pelo `schema.sql` + `seed.sql`. Servem de evidência para o plano de testes (parte 3 da entrega).
 
+> Os testes 01 a 04 foram executados em 13/11, antes da autenticação existir. Hoje essas rotas exigem o token de um admin (veja [`docs/seguranca/permissoes.md`](../seguranca/permissoes.md)); sem token a resposta é 401 e com outro perfil, 403.
+
 | # | Endpoint | Cenário | Esperado | Obtido | Evidência |
 |---|---|---|---|---|---|
 | 01 | `POST /api/unidades` | Criar unidade com dados válidos | 201 Created, unidade com id novo | 201, id 5 | [01-post-unidade-201.png](01-post-unidade-201.png) |

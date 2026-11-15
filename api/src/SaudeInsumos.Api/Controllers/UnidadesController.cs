@@ -1,12 +1,16 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SaudeInsumos.Api.Dtos;
+using SaudeInsumos.Api.Infrastructure;
 using SaudeInsumos.Api.Models;
 using SaudeInsumos.Api.Services;
 
 namespace SaudeInsumos.Api.Controllers;
 
 /// <summary>Postos de saúde e ONGs onde o cidadão retira medicamentos e cestas.</summary>
+// Leitura: qualquer usuário logado. Cadastro, edição e exclusão: só ADMIN.
 [ApiController]
+[Authorize]
 [Route("api/unidades")]
 [Produces("application/json")]
 public class UnidadesController(IUnidadeService service) : ControllerBase
@@ -30,6 +34,7 @@ public class UnidadesController(IUnidadeService service) : ControllerBase
 
     /// <summary>Cadastra uma unidade.</summary>
     [HttpPost]
+    [Authorize(Roles = Perfis.Admin)]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
@@ -41,6 +46,7 @@ public class UnidadesController(IUnidadeService service) : ControllerBase
 
     /// <summary>Atualiza todos os dados de uma unidade.</summary>
     [HttpPut("{id:int}")]
+    [Authorize(Roles = Perfis.Admin)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -50,6 +56,7 @@ public class UnidadesController(IUnidadeService service) : ControllerBase
 
     /// <summary>Exclui uma unidade sem vínculos. Com vínculos, devolve 409 e a orientação de desativar.</summary>
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = Perfis.Admin)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
