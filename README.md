@@ -143,11 +143,11 @@ _Link público a preencher (YouTube, Drive ou Vimeo — testar em aba anônima).
 
 ## Uso de IA generativa
 
-Usamos o Claude (Anthropic), pelo Claude Code no VS Code, em duas etapas, cada uma com um modelo:
-
-| Etapa | Modelo | Para que foi usado |
-|---|---|---|
-| Ideação | Claude Fable 5.2 (raciocínio alto) | Escolha do problema e da solução, arquitetura geral e divisão do trabalho em sprints e issues do GitHub |
-| Execução | Claude Opus 5.5 (raciocínio alto) | Geração de código da API (C#) e dos scripts SQL a partir das decisões do grupo sobre o domínio e as regras de negócio; revisão de código, explicação de erros e sugestões de segurança; redação da documentação (README, modelo de dados, permissões) |
+| Ferramenta | Para que foi usada |
+|---|---|
+| Claude (Anthropic), pelo Claude Code no VS Code | Planejamento das sprints e das issues do GitHub |
+| | Geração de código da API (C#) e dos scripts SQL, a partir das decisões do grupo sobre o domínio e as regras de negócio |
+| | Revisão de código, explicação de erros e sugestões de segurança |
+| | Redação de documentação (README, modelo de dados, permissões) |
 
 Todo código gerado com apoio da IA foi revisado, executado e testado pelo grupo antes de entrar no repositório. As evidências dos testes estão em [`docs/evidencias/`](docs/evidencias/).
