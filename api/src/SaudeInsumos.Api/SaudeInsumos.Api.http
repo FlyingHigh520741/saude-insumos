@@ -4,6 +4,52 @@
 
 @api = http://localhost:5035/api
 
+### Login da cidadã de demonstração (200, devolve o token)
+# @name login
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "maria@email.com",
+  "senha": "Senha@123"
+}
+
+### Dados do usuário logado: usa o token do login acima (200)
+GET {{api}}/auth/eu
+Authorization: Bearer {{login.response.body.token}}
+
+### Sem token (401)
+GET {{api}}/auth/eu
+
+### Senha errada (401, mesma mensagem de e-mail inexistente)
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "maria@email.com",
+  "senha": "senhaErrada1"
+}
+
+### Cria a conta de um cidadão (201)
+POST {{api}}/auth/registrar
+Content-Type: application/json
+
+{
+  "nome": "Ana Souza",
+  "email": "ana.souza@email.com",
+  "senha": "minhaSenha1"
+}
+
+### Senha fraca e e-mail inválido (400)
+POST {{api}}/auth/registrar
+Content-Type: application/json
+
+{
+  "nome": "Ana Souza",
+  "email": "nao-e-um-email",
+  "senha": "abcdefgh"
+}
+
 ### Lista as unidades ativas
 GET {{api}}/unidades
 

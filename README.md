@@ -87,11 +87,15 @@ O modelo de dados, o diagrama ER e a explicação das consultas estão em [`docs
 
 ### 2. API
 
-A senha do banco não fica no código nem no repositório. Configure a string de conexão uma única vez com o `user-secrets` do .NET (troque `SUA_SENHA` pela senha do seu PostgreSQL):
+Segredos não ficam no código nem no repositório. Configure dois valores uma única vez com o `user-secrets` do .NET:
+
+- a **string de conexão**: troque `SUA_SENHA` pela senha do seu PostgreSQL;
+- a **chave que assina os tokens de login (JWT)**: qualquer frase com pelo menos 32 caracteres, só sua.
 
 ```bash
 cd api/src/SaudeInsumos.Api
 dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5432;Database=saude_insumos;Username=postgres;Password=SUA_SENHA"
+dotnet user-secrets set "Jwt:Chave" "troque-por-uma-frase-secreta-com-32-ou-mais-caracteres"
 ```
 
 Depois, para subir a API:
@@ -104,12 +108,14 @@ A API sobe em `http://localhost:5035`. O Swagger, com todos os endpoints e exemp
 
 | Recurso | Endpoints |
 |---|---|
+| Autenticação | `POST /api/auth/registrar` · `POST /api/auth/login` · `GET /api/auth/eu` |
 | Unidades | `GET /api/unidades` · `GET /api/unidades/{id}` · `POST /api/unidades` · `PUT /api/unidades/{id}` · `DELETE /api/unidades/{id}` |
 | Itens | `GET /api/itens` · `GET /api/itens/{id}` · `POST /api/itens` · `PUT /api/itens/{id}` · `DELETE /api/itens/{id}` |
 
-Camadas, de fora para dentro: `Controllers` (HTTP) → `Services` (regras de negócio) → `Repositories` (acesso a dados) → `Data/AppDbContext` (EF Core sobre as tabelas do `schema.sql`). Erros seguem o padrão ProblemDetails, com status 400, 404 e 409 conforme o caso.
+**Login.** `POST /api/auth/login` com um dos usuários de demonstração (ex.: `maria@email.com` / `Senha@123`) devolve um token JWT válido por 2 horas. Nas rotas protegidas, envie o token no cabeçalho `Authorization: Bearer {token}`. No Swagger, clique em **Authorize** e cole só o token. As senhas são guardadas apenas como hash BCrypt.
 
-3. **Simulador IoT** — _a definir_
+Camadas, de fora para dentro: `Controllers` (HTTP) → `Services` (regras de negócio) → `Repositories` (acesso a dados) → `Data/AppDbContext` (EF Core sobre as tabelas do `schema.sql`). Erros seguem o padrão ProblemDetails, com status 400, 401, 404 e 409 conforme o caso.
+
 ### 3. Simulador IoT
 
 _A definir._

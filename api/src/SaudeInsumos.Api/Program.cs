@@ -1,8 +1,12 @@
 using System.Reflection;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.JsonWebTokens;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using SaudeInsumos.Api.Data;
 using SaudeInsumos.Api.Infrastructure;
@@ -32,6 +36,41 @@ builder.Services.AddScoped<IUnidadeRepository, UnidadeRepository>();
 builder.Services.AddScoped<IItemRepository, ItemRepository>();
 builder.Services.AddScoped<IUnidadeService, UnidadeService>();
 builder.Services.AddScoped<IItemService, ItemService>();
+builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
+builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddSingleton<IGeradorDeToken, GeradorDeToken>();
+
+// ---------------------------------------------------------------------------
+// Autenticação com JWT
+// A chave que assina os tokens é segredo: vem do user-secrets, como a senha do banco.
+// ---------------------------------------------------------------------------
+var jwt = builder.Configuration.GetSection(ConfiguracaoJwt.Secao).Get<ConfiguracaoJwt>() ?? new ConfiguracaoJwt();
+if (Encoding.UTF8.GetByteCount(jwt.Chave) < 32)
+    throw new InvalidOperationException(
+        "Chave do JWT não configurada ou com menos de 32 caracteres. Veja a seção 'API' do README: " +
+        "dotnet user-secrets set \"Jwt:Chave\" \"UMA_FRASE_SECRETA_COM_PELO_MENOS_32_CARACTERES\"");
+builder.Services.AddSingleton(jwt);
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(o =>
+    {
+        // Mantém os nomes curtos das claims ("sub", "role") em vez de convertê-los para URLs
+        o.MapInboundClaims = false;
+        o.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = jwt.Emissor,
+            ValidateAudience = true,
+            ValidAudience = jwt.Publico,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Chave)),
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.FromMinutes(1),
+            NameClaimType = JwtRegisteredClaimNames.Name,
+            RoleClaimType = ClaimsDoToken.Perfil
+        };
+    });
+builder.Services.AddAuthorization();
 
 // ---------------------------------------------------------------------------
 // Controllers, JSON e tratamento de erros
@@ -45,7 +84,9 @@ builder.Services.AddControllers(o =>
     })
     .AddJsonOptions(o =>
     {
-        o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseUpper));
+        // allowIntegerValues: false recusa números ("tipo": 1), como já acontece na query string
+        o.JsonSerializerOptions.Converters.Add(
+            new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseUpper, allowIntegerValues: false));
         // Não devolve ao cliente as mensagens internas do desserializador (tipos .NET, posição no texto)
         o.AllowInputFormatterExceptionMessages = false;
     })
@@ -71,6 +112,19 @@ builder.Services.AddSwaggerGen(c =>
 
     var xml = Path.Combine(AppContext.BaseDirectory, $"{Assembly.GetExecutingAssembly().GetName().Name}.xml");
     c.IncludeXmlComments(xml);
+
+    // Botão "Authorize" do Swagger: cola o token e as próximas chamadas vão autenticadas
+    c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        Description = "Faça login em POST /api/auth/login e cole aqui só o token (sem a palavra Bearer)."
+    });
+    c.AddSecurityRequirement(documento => new OpenApiSecurityRequirement
+    {
+        [new OpenApiSecuritySchemeReference("Bearer", documento)] = []
+    });
 });
 
 var app = builder.Build();
@@ -85,6 +139,10 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI(c => c.DocumentTitle = "Saúde & Insumos API");
     app.MapGet("/", () => Results.Redirect("/swagger")).ExcludeFromDescription();
 }
+
+// Primeiro descobre quem é o usuário (token), depois confere se ele pode acessar
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapControllers();
 
