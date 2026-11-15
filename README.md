@@ -109,7 +109,6 @@ A API sobe em `http://localhost:5035`. O Swagger, com todos os endpoints e exemp
 
 Camadas, de fora para dentro: `Controllers` (HTTP) → `Services` (regras de negócio) → `Repositories` (acesso a dados) → `Data/AppDbContext` (EF Core sobre as tabelas do `schema.sql`). Erros seguem o padrão ProblemDetails, com status 400, 404 e 409 conforme o caso.
 
-3. **Simulador IoT** — _a definir_
 ### 3. Simulador IoT
 
 _A definir._

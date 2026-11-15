@@ -45,7 +45,9 @@ builder.Services.AddControllers(o =>
     })
     .AddJsonOptions(o =>
     {
-        o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseUpper));
+        // allowIntegerValues: false recusa números ("tipo": 1), como já acontece na query string
+        o.JsonSerializerOptions.Converters.Add(
+            new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseUpper, allowIntegerValues: false));
         // Não devolve ao cliente as mensagens internas do desserializador (tipos .NET, posição no texto)
         o.AllowInputFormatterExceptionMessages = false;
     })
