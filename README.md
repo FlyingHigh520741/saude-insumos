@@ -143,8 +143,11 @@ _Link público a preencher (YouTube, Drive ou Vimeo — testar em aba anônima).
 
 ## Uso de IA generativa
 
-_Seção obrigatória pelas regras da GS: listar as ferramentas usadas e para quê. Todo código e texto gerado com apoio de IA deve ser revisado e compreendido pelo grupo antes de entrar no repositório._
+Usamos o Claude (Anthropic), pelo Claude Code no VS Code, em duas etapas, cada uma com um modelo:
 
-| Ferramenta | Para que foi usada |
-|---|---|
-| _a preencher_ | _a preencher_ |
+| Etapa | Modelo | Para que foi usado |
+|---|---|---|
+| Ideação | Claude Fable 5.2 (raciocínio alto) | Escolha do problema e da solução, arquitetura geral e divisão do trabalho em sprints e issues do GitHub |
+| Execução | Claude Opus 5.5 (raciocínio alto) | Geração de código da API (C#) e dos scripts SQL a partir das decisões do grupo sobre o domínio e as regras de negócio; revisão de código, explicação de erros e sugestões de segurança; redação da documentação (README, modelo de dados, permissões) |
+
+Todo código gerado com apoio da IA foi revisado, executado e testado pelo grupo antes de entrar no repositório. As evidências dos testes estão em [`docs/evidencias/`](docs/evidencias/).
