@@ -14,3 +14,6 @@ public enum TipoSensor { Temperatura, Umidade }
 public enum TipoAlerta { AcimaDoLimite, AbaixoDoLimite }
 
 public enum StatusAlerta { Aberto, Resolvido }
+
+// Não é gravado no banco: calculado a partir da quantidade e do mínimo (Estoque.Situacao()).
+public enum SituacaoEstoque { Disponivel, Baixo, EmFalta }
