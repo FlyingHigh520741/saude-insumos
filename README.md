@@ -125,7 +125,16 @@ _A definir._
 
 ### 4. App mobile
 
-_A definir._
+O projeto Android em [`mobile/`](mobile/) usa Jetpack Compose, Retrofit e armazenamento
+criptografado (`EncryptedSharedPreferences`) para guardar o JWT. Para abrir no Android
+Studio, selecione a pasta `mobile/` como projeto Gradle. No emulador, a API local é
+`http://10.0.2.2:5035/`; em um aparelho físico, altere `BuildConfig.API_BASE_URL` em
+`mobile/app/build.gradle.kts` para o endereço da máquina na rede.
+
+O app oferece login/cadastro, busca de disponibilidade, detalhe da unidade com última
+atualização, pull-to-refresh, estados de carregamento/vazio/erro, gestão de estoque e
+alertas para gestores. Os endpoints de suporte são `/api/disponibilidade`,
+`/api/unidades/{id}/disponibilidade`, `/api/estoques/{id}` e `/api/alertas`.
 
 ### 5. Testes
 
