@@ -24,13 +24,13 @@ Parte 5 da entrega · Segurança, item 02 (controle de acesso)
 | `GET /api/itens` e `GET /api/itens/{id}` | 401 | ✅ | ✅ | ✅ |
 | `POST`, `PUT`, `DELETE /api/itens` | 401 | ❌ | ❌ | ✅ |
 | `GET /api/usuarios` e `GET /api/usuarios/{id}` | 401 | ❌ | ❌ | ✅ |
-| `POST /api/usuarios` | 401 | ❌ | ❌ | ✅ |
-| `GET /api/disponibilidade?item=...` | 401 | ✅ | ✅ | ✅ |
-| `GET /api/unidades/{id}/estoque` | 401 | ✅ | ✅ | ✅ |
-| `PUT /api/estoques/{id}` | 401 | ❌ | ✅ só a própria unidade | ✅ |
-| `POST /api/unidades/{id}/estoque` | 401 | ❌ | ✅ só a própria unidade | ✅ |
+| `POST /api/usuarios` e `DELETE /api/usuarios/{id}` | 401 | ❌ | ❌ | ✅ |
+| `GET /api/disponibilidade` (com ou sem `?busca=`) | 401 | ✅ | ✅ | ✅ |
+| `GET /api/unidades/{id}/disponibilidade` | 401 | ✅ | ✅ | ✅ |
+| `POST /api/estoques` | 401 | ❌ | ✅ só a própria unidade | ✅ |
+| `PATCH` e `DELETE /api/estoques/{id}` | 401 | ❌ | ✅ só a própria unidade | ✅ |
 | `GET /api/alertas` | 401 | ❌ | ✅ só os da própria unidade | ✅ todos |
-| `POST /api/alertas/{id}/resolver` | 401 | ❌ | ✅ só a própria unidade | ✅ |
+| `PUT /api/alertas/{id}/resolver` | 401 | ❌ | ✅ só a própria unidade | ✅ |
 | `POST /api/leituras` | 🔑 chave do dispositivo | — | — | — |
 
 **Gestor de outra unidade.** O perfil GESTOR passa pela checagem de perfil, mas o service confere se o estoque ou o alerta pertence à unidade que está no token dele (`unidade_id`). Se não pertencer, a resposta é 403. A regra fica num lugar só (`Services/Solicitante.cs`).
@@ -40,7 +40,7 @@ Parte 5 da entrega · Segurança, item 02 (controle de acesso)
 ## Como funciona no código
 
 1. **Login.** `POST /api/auth/login` confere a senha com BCrypt e devolve um token JWT assinado com HMAC-SHA256, válido por 2 horas. O token leva o id, o perfil (`role`) e, para o gestor, a unidade (`unidade_id`).
-2. **Identificação.** Em cada requisição, a API confere a assinatura, o emissor, o público e a validade do token (`Program.cs`, `AddJwtBearer`). Token ausente, adulterado ou expirado gera **401**.
+2. **Identificação.** Em cada requisição, a API confere a assinatura, o emissor, o público e a validade do token (`Program.cs`, `AddJwtBearer`). Token ausente, adulterado ou expirado gera **401**. O mesmo vale para o token de uma conta que foi removida ou desativada depois do login (`Infrastructure/RespostasDeAutenticacao.cs`).
 3. **Autorização.** Cada endpoint declara quem pode acessar:
    - `[Authorize]`: qualquer usuário logado;
    - `[Authorize(Roles = Perfis.Admin)]`: só o admin (perfil errado gera **403**);

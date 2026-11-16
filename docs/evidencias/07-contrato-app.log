@@ -1,0 +1,105 @@
+Evidências 07 a 10 · API ajustada ao contrato do app Android
+Executado em 16/11/2026, com curl e Node, contra a API da branch feat/api-contrato-app
+rodando em http://localhost:5036 (banco de desenvolvimento, com dados de testes anteriores).
+Cada linha: chamada feita, status HTTP devolvido e trecho da resposta.
+Usuários: cidadã maria@email.com; gestora da UBS 1 gestor.ubs@saudeinsumos.org; admin.
+
+===========================================================================
+07 · Leitura, com as mesmas chamadas que o app faz
+===========================================================================
+1  GET disponibilidade (sem busca)        200
+       Associação Mãos que Ajudam   2 itens disponiveis
+       ONG Mesa Solidária           3 itens disponiveis
+       UBS Jardim das Flores        4 itens disponiveis
+       UBS Vila Esperança           6 itens disponiveis
+2  GET disponibilidade?busca=insulina     200
+       UBS Vila Esperança           Insulina NPH 100 UI/ml: 24 frasco (DISPONIVEL)
+3  GET disponibilidade?busca=i (1 letra)  200
+4  GET disponibilidade?busca=xyz          200 []
+5  GET unidades/2/disponibilidade         200
+       UBS Jardim das Flores | Av. das Hortênsias, 455, Jardim das Flores, São Paulo - SP | Seg a sex, 7h às 17h | ultimaAtualizacao 2026-11-16T00:32:49.822826Z
+         Dipirona 500 mg              60 caixa    Disponível   DISPONIVEL
+         Insulina NPH 100 UI/ml        0 frasco   Em falta   EM_FALTA
+         Losartana 50 mg               0 caixa    Em falta   EM_FALTA
+         Metformina 850 mg            75 caixa    Disponível   DISPONIVEL
+         Paracetamol 750 mg          110 caixa    Disponível   DISPONIVEL
+         Vacina Influenza             45 dose     Disponível   BAIXO
+6  GET unidades/99/disponibilidade        404 "detail":"Unidade 99 não encontrada."
+7  GET alertas (gestor UBS 1)             200
+       #7 ABERTO UBS01-GEL-TEMP — Geladeira de vacinas e insulina 10.19 (seguro: 2 a 8)
+8  GET alertas?incluirResolvidos=true     200 ->       1 "status":"ABERTO"       3 "status":"RESOLVIDO"
+
+===========================================================================
+08 · Escrita, com as mesmas chamadas que o app faz
+===========================================================================
+--- tela de detalhe, gestor da UBS 1 editando o estoque (saveAll):
+9  POST estoques (leite, item 8, unid.1)   201 "id":20 "itemNome":"Leite em pó integral 400 g" "disponivel":true
+10 POST de novo (repetido)                 409 "detail":"A unidade já tem 'Leite em pó integral 400 g' no estoque. Para mudar a quantidade, use PATCH /api/estoques/{id}."
+11 PATCH estoques/20 {quantidade:0}        200 "quantidade":0 "quantidadeMinima":5 "situacao":"EM_FALTA" "disponivel":false
+12 PATCH quantidade negativa               400 "errors":{"quantidade":["A quantidade deve estar entre 0 e 1.000.000."]}
+13 DELETE estoques/20                      204
+14 DELETE de novo                          404 "detail":"Estoque 20 não encontrado."
+--- regra do gestor em outra unidade (estoque 9 e unidade 2):
+15 PATCH estoques/9                        403 "detail":"Você só pode alterar o estoque da sua unidade."
+16 POST estoques unidade 2                 403 "detail":"Você só pode alterar o estoque da sua unidade."
+17 DELETE estoques/9                       403 "detail":"Você só pode alterar o estoque da sua unidade."
+18 cidada: PATCH estoques/2                403
+--- tela de alertas:
+19 PUT alertas/7/resolver {} (como o app)  200 "status":"RESOLVIDO" "sensorCodigo":"UBS01-GEL-TEMP" "resolvidoPor":"Carla Mendes"
+20 PUT de novo                             409 "detail":"Este alerta já foi resolvido."
+21 PUT alertas/2 (outra unidade)           403 "detail":"Você só pode resolver alertas da sua unidade."
+22 GET alertas depois de resolver          200 []
+--- tela de admin:
+23 POST usuarios (NovoGestorRequest)       201 "id":8 "unidadeId":2
+24 DELETE usuarios/8                       204
+25 DELETE de novo                          404 "detail":"Usuário 8 não encontrado."
+26 admin apaga a propria conta (id 1)      409 "detail":"Você não pode remover a própria conta."
+27 gestor tenta apagar usuario             403
+
+===========================================================================
+09 · Remover um usuário que já resolveu um alerta, e o token dele depois disso
+===========================================================================
+--- antes da correção (o token do usuário removido ainda funcionava):
+cria gestor descartavel:   201 "id":9
+sensor abre alerta:        201 "novoAlerta":true "alertaAbertoId":8
+descartavel resolve #8:    200 "resolvidoPor":"Gestor Descartavel"
+admin remove o gestor:     204
+alerta #8 depois:       continua la, status=RESOLVIDO, resolvidoPor=null, observacao=teste
+token do removido em /eu:  401 "detail":"Sessão inválida. Faça login novamente."
+token do removido em GET alertas: 200      <-- brecha encontrada
+
+--- depois da correção (a API confere a conta a cada requisição):
+cria gestor descartavel:          201 "id":10
+token dele ANTES de remover:      GET alertas 200 | PATCH estoques/1 200
+admin remove:                     204
+token dele DEPOIS de remover:     GET alertas 401 "detail":"Esta conta foi removida ou desativada."
+                                  PATCH estoques/1 401
+sem afetar os outros:             admin GET alertas 200 | simulador POST leituras 201 | login publico 200
+
+===========================================================================
+10 · Conferência automática: Api.kt e Models.kt do app x API publicada e respostas reais
+===========================================================================
+rotas lidas: 18 | com @Query: 2 | com @Body: 8
+modelos lidos: 15 | campos: LoginRequest=2 RegistroRequest=3 Usuario=5 LoginResponse=2 Estoque=8 Disponibilidade=8 Unidade=10 Detalhe=9 Alerta=8 ResolverRequest=1 AtualizarEstoqueRequest=1 AdicionarEstoqueRequest=4 Item=3 UnidadeRequest=9 NovoGestorRequest=5
+
+1) Rotas: as 18 chamadas do Api.kt existem na API, com o mesmo verbo e os mesmos parâmetros?
+  todas existem
+
+2) Envio: os campos que o app manda existem no que a API aceita? E o app manda todos os obrigatórios?
+  todos conferem
+
+3) Resposta: cada campo que o app lê vem na resposta real, e nunca nulo onde o Kotlin não aceita nulo?
+  todos conferem
+
+4) Datas: no formato que o Instant.parse do app aceita?
+  todas conferem
+
+RESULTADO: o contrato do app e o da API batem em todos os pontos conferidos
+
+--- contraprova: com 3 erros inseridos de propósito numa cópia dos arquivos do app, a conferência acusa os 3:
+   FALHA  Estoque.campoQueNaoExiste não vem em GET disponibilidade
+   FALHA  GET /api/disponibilidade: parâmetro ?item= não existe (API aceita: busca)
+   FALHA  POST /api/alertas/{id}/resolver não existe na API
+
+Limite deste teste: o app não foi executado num emulador nesta máquina. O que está comprovado é que
+o app compila e que as rotas, os campos e os formatos que ele usa batem com a API.

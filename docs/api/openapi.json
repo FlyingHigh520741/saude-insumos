@@ -11,14 +11,16 @@
         "tags": [
           "Alertas"
         ],
-        "summary": "Lista os alertas: abertos primeiro, mais recentes antes.",
+        "summary": "Lista os alertas em aberto, os mais recentes primeiro.",
+        "description": "Por padrão vêm só os que ainda pedem ação. O histórico vem com `incluirResolvidos=true`.",
         "parameters": [
           {
-            "name": "status",
+            "name": "incluirResolvidos",
             "in": "query",
-            "description": "ABERTO ou RESOLVIDO. Sem filtro, traz os dois.",
+            "description": "Inclui os alertas já resolvidos, depois dos abertos.",
             "schema": {
-              "$ref": "#/components/schemas/StatusAlerta"
+              "type": "boolean",
+              "default": false
             }
           }
         ],
@@ -51,7 +53,7 @@
       }
     },
     "/api/alertas/{id}/resolver": {
-      "post": {
+      "put": {
         "tags": [
           "Alertas"
         ],
@@ -314,16 +316,14 @@
         "tags": [
           "Estoques"
         ],
-        "summary": "Onde encontrar um item: unidades que o têm, com situação e hora da última atualização.",
-        "description": "Ordem: disponível, baixo e por último em falta; com mais quantidade primeiro.",
+        "summary": "Onde encontrar um item: as unidades e o que cada uma tem disponível agora.",
+        "description": "Sem `busca`: todas as unidades ativas, cada uma com os itens que tem (quantidade maior que zero).\r\nCom `busca`: só as unidades que têm o item procurado, com mais quantidade primeiro.",
         "parameters": [
           {
-            "name": "item",
+            "name": "busca",
             "in": "query",
             "description": "Parte do nome do item, sem diferenciar maiúsculas (ex.: \"insulina\").",
-            "required": true,
             "schema": {
-              "minLength": 2,
               "type": "string"
             }
           }
@@ -342,16 +342,6 @@
               }
             }
           },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
           "401": {
             "description": "Sem token, ou token inválido ou expirado"
           }
@@ -363,12 +353,12 @@
         ]
       }
     },
-    "/api/unidades/{unidadeId}/estoque": {
+    "/api/unidades/{unidadeId}/disponibilidade": {
       "get": {
         "tags": [
           "Estoques"
         ],
-        "summary": "Estoque completo de uma unidade.",
+        "summary": "Uma unidade com o estoque completo, inclusive o que está em falta.",
         "parameters": [
           {
             "name": "unidadeId",
@@ -386,10 +376,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/EstoqueResponse"
-                  }
+                  "$ref": "#/components/schemas/DetalheUnidadeResponse"
                 }
               }
             }
@@ -413,24 +400,15 @@
             "Bearer": []
           }
         ]
-      },
+      }
+    },
+    "/api/estoques": {
       "post": {
         "tags": [
           "Estoques"
         ],
-        "summary": "Coloca no estoque da unidade um item que ela ainda não tinha.",
-        "description": "Gestor só na própria unidade. Item que já está no estoque devolve 409.",
-        "parameters": [
-          {
-            "name": "unidadeId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        ],
+        "summary": "Coloca no estoque de uma unidade um item que ela ainda não tinha.",
+        "description": "Gestor só na própria unidade (outra devolve 403). Item que já está no estoque devolve 409.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -477,16 +455,6 @@
           "403": {
             "description": "O perfil do usuário não tem permissão"
           },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
           "409": {
             "description": "Conflict",
             "content": {
@@ -506,12 +474,12 @@
       }
     },
     "/api/estoques/{id}": {
-      "put": {
+      "patch": {
         "tags": [
           "Estoques"
         ],
         "summary": "Atualiza a quantidade de um item no estoque.",
-        "description": "Gestor só altera a própria unidade (outra unidade devolve 403). Admin altera qualquer uma.",
+        "description": "PATCH porque altera só parte do registro: a quantidade e, se enviada, a quantidade mínima.\r\nGestor só altera a própria unidade (outra devolve 403). Admin altera qualquer uma.",
         "parameters": [
           {
             "name": "id",
@@ -562,6 +530,50 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Sem token, ou token inválido ou expirado"
+          },
+          "403": {
+            "description": "O perfil do usuário não tem permissão"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Estoques"
+        ],
+        "summary": "Tira um item do estoque da unidade. O item continua no catálogo.",
+        "description": "Gestor só na própria unidade (outra devolve 403).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
           },
           "401": {
             "description": "Sem token, ou token inválido ou expirado"
@@ -1454,6 +1466,59 @@
             "Bearer": []
           }
         ]
+      },
+      "delete": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "Remove um usuário. O admin não pode remover a própria conta (409).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "Sem token, ou token inválido ou expirado"
+          },
+          "403": {
+            "description": "O perfil do usuário não tem permissão"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     }
   },
@@ -1473,12 +1538,42 @@
           "tipo": {
             "$ref": "#/components/schemas/TipoAlerta"
           },
-          "sensor": {
-            "$ref": "#/components/schemas/SensorResumo"
+          "sensorCodigo": {
+            "type": "string",
+            "description": "Código do sensor (ex.: UBS01-GEL-TEMP).",
+            "nullable": true
+          },
+          "sensorTipo": {
+            "$ref": "#/components/schemas/TipoSensor"
+          },
+          "sensorLocal": {
+            "type": "string",
+            "description": "Onde o sensor fica (ex.: geladeira de vacinas).",
+            "nullable": true
+          },
+          "unidadeId": {
+            "type": "integer",
+            "description": "Unidade onde o sensor está.",
+            "format": "int32"
+          },
+          "unidadeNome": {
+            "type": "string",
+            "description": "Nome da unidade.",
+            "nullable": true
           },
           "valorLido": {
             "type": "number",
             "description": "Valor da leitura que abriu o alerta.",
+            "format": "double"
+          },
+          "limiteMinimo": {
+            "type": "number",
+            "description": "Início da faixa segura do sensor.",
+            "format": "double"
+          },
+          "limiteMaximo": {
+            "type": "number",
+            "description": "Fim da faixa segura do sensor.",
             "format": "double"
           },
           "abertoEm": {
@@ -1541,38 +1636,133 @@
         ],
         "type": "string"
       },
-      "DisponibilidadeResponse": {
+      "DetalheUnidadeResponse": {
         "type": "object",
         "properties": {
-          "unidade": {
-            "$ref": "#/components/schemas/UnidadeResumo"
-          },
-          "item": {
-            "$ref": "#/components/schemas/ItemResumo"
-          },
-          "quantidade": {
+          "id": {
             "type": "integer",
-            "description": "Quantidade atual na unidade.",
+            "description": "Id da unidade.",
             "format": "int32"
           },
-          "situacao": {
-            "$ref": "#/components/schemas/SituacaoEstoque"
-          },
-          "atualizadoEm": {
+          "nome": {
             "type": "string",
-            "description": "Quando o gestor atualizou essa quantidade pela última vez (UTC).",
+            "description": "Nome da unidade.",
+            "nullable": true
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/TipoUnidade"
+          },
+          "endereco": {
+            "type": "string",
+            "description": "Rua e número.",
+            "nullable": true
+          },
+          "bairro": {
+            "type": "string",
+            "description": "Bairro.",
+            "nullable": true
+          },
+          "cidade": {
+            "type": "string",
+            "description": "Cidade.",
+            "nullable": true
+          },
+          "uf": {
+            "type": "string",
+            "description": "Estado, com 2 letras.",
+            "nullable": true
+          },
+          "telefone": {
+            "type": "string",
+            "description": "Telefone, se informado.",
+            "nullable": true
+          },
+          "horarioFuncionamento": {
+            "type": "string",
+            "description": "Quando abre, se informado.",
+            "nullable": true
+          },
+          "ultimaAtualizacao": {
+            "type": "string",
+            "description": "Atualização mais recente do estoque (UTC). Sem itens, a data de cadastro da unidade.",
             "format": "date-time"
+          },
+          "itens": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EstoqueResponse"
+            },
+            "description": "Todos os itens do estoque, em ordem alfabética.",
+            "nullable": true
           }
         },
         "additionalProperties": false,
-        "description": "Onde encontrar um item: a unidade, a quantidade e a situação."
+        "description": "Uma unidade com o estoque completo, inclusive o que está em falta (tela de detalhe do app)."
+      },
+      "DisponibilidadeResponse": {
+        "type": "object",
+        "properties": {
+          "unidadeId": {
+            "type": "integer",
+            "description": "Id da unidade.",
+            "format": "int32"
+          },
+          "unidadeNome": {
+            "type": "string",
+            "description": "Nome da unidade.",
+            "nullable": true
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/TipoUnidade"
+          },
+          "endereco": {
+            "type": "string",
+            "description": "Rua e número.",
+            "nullable": true
+          },
+          "bairro": {
+            "type": "string",
+            "description": "Bairro.",
+            "nullable": true
+          },
+          "cidade": {
+            "type": "string",
+            "description": "Cidade.",
+            "nullable": true
+          },
+          "uf": {
+            "type": "string",
+            "description": "Estado, com 2 letras.",
+            "nullable": true
+          },
+          "telefone": {
+            "type": "string",
+            "description": "Telefone, se informado.",
+            "nullable": true
+          },
+          "horarioFuncionamento": {
+            "type": "string",
+            "description": "Quando abre, se informado.",
+            "nullable": true
+          },
+          "itens": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EstoqueResponse"
+            },
+            "description": "Só os itens com quantidade maior que zero.",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Uma unidade e os itens que ela tem disponíveis agora (tela inicial do app)."
       },
       "EstoqueResponse": {
         "type": "object",
         "properties": {
           "id": {
             "type": "integer",
-            "description": "Id do registro de estoque (usado no PUT /api/estoques/{id}).",
+            "description": "Id do registro de estoque (usado no PATCH e no DELETE /api/estoques/{id}).",
             "format": "int32"
           },
           "unidadeId": {
@@ -1580,8 +1770,23 @@
             "description": "Unidade dona deste estoque.",
             "format": "int32"
           },
-          "item": {
-            "$ref": "#/components/schemas/ItemResumo"
+          "itemId": {
+            "type": "integer",
+            "description": "Id do item no catálogo.",
+            "format": "int32"
+          },
+          "itemNome": {
+            "type": "string",
+            "description": "Nome do item.",
+            "nullable": true
+          },
+          "categoria": {
+            "$ref": "#/components/schemas/CategoriaItem"
+          },
+          "unidadeMedida": {
+            "type": "string",
+            "description": "Caixa, frasco, unidade etc.",
+            "nullable": true
           },
           "quantidade": {
             "type": "integer",
@@ -1595,6 +1800,10 @@
           },
           "situacao": {
             "$ref": "#/components/schemas/SituacaoEstoque"
+          },
+          "disponivel": {
+            "type": "boolean",
+            "description": "Verdadeiro quando há pelo menos uma unidade do item (DISPONIVEL ou BAIXO)."
           },
           "atualizadoEm": {
             "type": "string",
@@ -1677,27 +1886,6 @@
         },
         "additionalProperties": false,
         "description": "Item devolvido pela API."
-      },
-      "ItemResumo": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "nome": {
-            "type": "string",
-            "nullable": true
-          },
-          "categoria": {
-            "$ref": "#/components/schemas/CategoriaItem"
-          },
-          "unidadeMedida": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
       },
       "LeituraRequest": {
         "required": [
@@ -1812,10 +2000,16 @@
       "NovoEstoqueRequest": {
         "required": [
           "itemId",
-          "quantidade"
+          "quantidade",
+          "unidadeId"
         ],
         "type": "object",
         "properties": {
+          "unidadeId": {
+            "type": "integer",
+            "format": "int32",
+            "example": 1
+          },
           "itemId": {
             "type": "integer",
             "format": "int32",
@@ -1832,14 +2026,14 @@
             "maximum": 1000000,
             "minimum": 0,
             "type": "integer",
-            "description": "Abaixo deste valor a situação vira BAIXO. Padrão: 0.",
+            "description": "Até este valor a situação é BAIXO. Padrão: 0.",
             "format": "int32",
             "nullable": true,
             "example": 10
           }
         },
         "additionalProperties": false,
-        "description": "Item que passa a fazer parte do estoque da unidade."
+        "description": "Item que passa a fazer parte do estoque de uma unidade."
       },
       "NovoUsuarioRequest": {
         "required": [
@@ -1966,44 +2160,6 @@
         },
         "additionalProperties": false,
         "description": "O que o gestor anotou ao resolver o alerta."
-      },
-      "SensorResumo": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "codigo": {
-            "type": "string",
-            "nullable": true
-          },
-          "tipo": {
-            "$ref": "#/components/schemas/TipoSensor"
-          },
-          "local": {
-            "type": "string",
-            "nullable": true
-          },
-          "limiteMinimo": {
-            "type": "number",
-            "format": "double"
-          },
-          "limiteMaximo": {
-            "type": "number",
-            "format": "double"
-          },
-          "unidadeId": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "unidade": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false,
-        "description": "Sensor, onde fica e qual a faixa segura."
       },
       "SituacaoEstoque": {
         "enum": [
@@ -2154,44 +2310,6 @@
         },
         "additionalProperties": false,
         "description": "Unidade devolvida pela API."
-      },
-      "UnidadeResumo": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "nome": {
-            "type": "string",
-            "nullable": true
-          },
-          "tipo": {
-            "$ref": "#/components/schemas/TipoUnidade"
-          },
-          "endereco": {
-            "type": "string",
-            "nullable": true
-          },
-          "bairro": {
-            "type": "string",
-            "nullable": true
-          },
-          "cidade": {
-            "type": "string",
-            "nullable": true
-          },
-          "telefone": {
-            "type": "string",
-            "nullable": true
-          },
-          "horarioFuncionamento": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false,
-        "description": "O que o cidadão precisa saber da unidade para ir até lá."
       },
       "UsuarioResponse": {
         "type": "object",

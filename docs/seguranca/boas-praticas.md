@@ -33,11 +33,11 @@ Parte 5 da entrega · Segurança. Cada prática diz o que protege, onde está no
 
 **Protege contra:** falsificação de identidade e sessões eternas.
 
-**Como:** o login devolve um token assinado com HMAC-SHA256, válido por 2 horas. A cada requisição, a API confere assinatura, emissor, público e validade. Token adulterado ou expirado gera 401.
+**Como:** o login devolve um token assinado com HMAC-SHA256, válido por 2 horas. A cada requisição, a API confere assinatura, emissor, público e validade. Token adulterado ou expirado gera 401. Além disso, a cada requisição a API confere no banco se a conta ainda existe e está ativa: o token de um usuário removido ou desativado para de funcionar na hora, sem esperar as 2 horas.
 
-**Onde:** `Services/GeradorDeToken.cs` (gera) e `Program.cs`, `AddJwtBearer` (valida).
+**Onde:** `Services/GeradorDeToken.cs` (gera), `Program.cs`, `AddJwtBearer` (valida) e `Infrastructure/RespostasDeAutenticacao.cs` (confere a conta).
 
-**Conferir:** altere um caractere do token e chame `GET /api/auth/eu`: a resposta é 401.
+**Conferir:** altere um caractere do token e chame `GET /api/auth/eu`: a resposta é 401. Remova um usuário (`DELETE /api/usuarios/{id}`) e use o token antigo dele: 401, "Esta conta foi removida ou desativada."
 
 ### 3. Perfis de acesso e "seguro por padrão"
 
@@ -57,7 +57,7 @@ Parte 5 da entrega · Segurança. Cada prática diz o que protege, onde está no
 
 **Onde:** `api/.../Dtos/*.cs` (atributos `[Required]`, `[StringLength]`, `[Range]`, `[RegularExpression]`); `database/schema.sql` (constraints).
 
-**Conferir:** `PUT /api/estoques/2` com `"quantidade": -5` devolve 400 com a mensagem do campo.
+**Conferir:** `PATCH /api/estoques/2` com `"quantidade": -5` devolve 400 com a mensagem do campo.
 
 ### 5. Proteção contra SQL injection
 
@@ -67,7 +67,7 @@ Parte 5 da entrega · Segurança. Cada prática diz o que protege, onde está no
 
 **Onde:** `Repositories/*.cs`; `Repositories/BuscaPorTexto.cs` (escape do `LIKE`).
 
-**Conferir:** `GET /api/disponibilidade?item=' OR 1=1 --` devolve lista vazia, e não todos os itens.
+**Conferir:** `GET /api/disponibilidade?busca=' OR 1=1 --` devolve lista vazia, e não todos os itens.
 
 ### 6. Proteção contra XSS
 

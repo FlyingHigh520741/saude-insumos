@@ -7,7 +7,7 @@ namespace SaudeInsumos.Api.Repositories;
 public interface IAlertaRepository
 {
     Task<Alerta?> ObterAbertoDoSensorAsync(int sensorId);
-    Task<List<Alerta>> ListarAsync(int? unidadeId, StatusAlerta? status);
+    Task<List<Alerta>> ListarAsync(int? unidadeId, bool incluirResolvidos);
     Task<Alerta?> ObterPorIdAsync(int id);
     Task SalvarAlteracoesAsync();
 }
@@ -18,13 +18,13 @@ public class AlertaRepository(AppDbContext db) : IAlertaRepository
         db.Alertas.AsNoTracking().FirstOrDefaultAsync(a => a.SensorId == sensorId && a.Status == StatusAlerta.Aberto);
 
     /// <summary>Abertos primeiro, mais recentes antes. unidadeId nulo traz todas as unidades.</summary>
-    public Task<List<Alerta>> ListarAsync(int? unidadeId, StatusAlerta? status)
+    public Task<List<Alerta>> ListarAsync(int? unidadeId, bool incluirResolvidos)
     {
         var consulta = ComDetalhes().AsNoTracking();
         if (unidadeId.HasValue)
             consulta = consulta.Where(a => a.Sensor.UnidadeId == unidadeId.Value);
-        if (status.HasValue)
-            consulta = consulta.Where(a => a.Status == status.Value);
+        if (!incluirResolvidos)
+            consulta = consulta.Where(a => a.Status == StatusAlerta.Aberto);
 
         return consulta
             .OrderBy(a => a.Status)               // no banco é texto: 'ABERTO' vem antes de 'RESOLVIDO'

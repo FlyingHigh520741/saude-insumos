@@ -29,4 +29,11 @@ public class UsuarioRepository(AppDbContext db) : IUsuarioRepository
         db.Usuarios.Add(usuario);
         await db.SaveChangesAsync();
     }
+
+    /// <summary>Os alertas que o usuário resolveu ficam, sem o nome dele (ON DELETE SET NULL no banco).</summary>
+    public async Task RemoverAsync(Usuario usuario)
+    {
+        db.Usuarios.Remove(usuario);
+        await db.SaveChangesAsync();
+    }
 }

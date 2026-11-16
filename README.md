@@ -115,11 +115,11 @@ curl.exe http://localhost:5035/swagger/v1/swagger.json -o docs/api/openapi.json
 | Recurso | Endpoints |
 |---|---|
 | Autenticação | `POST /api/auth/registrar` · `POST /api/auth/login` · `GET /api/auth/eu` |
-| Usuários (admin) | `GET /api/usuarios` · `GET /api/usuarios/{id}` · `POST /api/usuarios` |
+| Usuários (admin) | `GET /api/usuarios` · `GET /api/usuarios/{id}` · `POST /api/usuarios` · `DELETE /api/usuarios/{id}` |
 | Unidades | `GET /api/unidades` · `GET /api/unidades/{id}` · `POST /api/unidades` · `PUT /api/unidades/{id}` · `DELETE /api/unidades/{id}` |
 | Itens | `GET /api/itens` · `GET /api/itens/{id}` · `POST /api/itens` · `PUT /api/itens/{id}` · `DELETE /api/itens/{id}` |
-| Estoque e disponibilidade | `GET /api/disponibilidade?item=...` · `GET /api/unidades/{id}/estoque` · `POST /api/unidades/{id}/estoque` · `PUT /api/estoques/{id}` |
-| Sensores e alertas | `POST /api/leituras` (chave do dispositivo) · `GET /api/alertas` · `POST /api/alertas/{id}/resolver` |
+| Estoque e disponibilidade | `GET /api/disponibilidade` (com ou sem `?busca=`) · `GET /api/unidades/{id}/disponibilidade` · `POST /api/estoques` · `PATCH /api/estoques/{id}` · `DELETE /api/estoques/{id}` |
+| Sensores e alertas | `POST /api/leituras` (chave do dispositivo) · `GET /api/alertas` · `PUT /api/alertas/{id}/resolver` |
 
 **Login.** Toda a API exige login, exceto cadastro e login. `POST /api/auth/login` com um dos usuários de demonstração (ex.: `admin@saudeinsumos.org` / `Senha@123`) devolve um token JWT válido por 2 horas. Envie o token no cabeçalho `Authorization: Bearer {token}`. No Swagger, clique em **Authorize** e cole só o token. As senhas são guardadas apenas como hash BCrypt.
 

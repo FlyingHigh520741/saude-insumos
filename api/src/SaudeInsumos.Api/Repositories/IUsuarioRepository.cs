@@ -9,4 +9,5 @@ public interface IUsuarioRepository
     Task<Usuario?> ObterPorIdAsync(int id);
     Task<bool> ExisteComEmailAsync(string email);
     Task AdicionarAsync(Usuario usuario);
+    Task RemoverAsync(Usuario usuario);
 }
