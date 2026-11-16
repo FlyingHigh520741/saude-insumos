@@ -2,15 +2,19 @@ package br.com.saudeinsumos.ui
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import br.com.saudeinsumos.data.*
 import br.com.saudeinsumos.network.Api
+import br.com.saudeinsumos.network.mensagemParaUsuario
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -23,6 +27,7 @@ fun AdminScreen(api: Api, unitId: Int? = null, onBack: () -> Unit) {
     var neighborhood by remember { mutableStateOf("") }
     var city by remember { mutableStateOf("") }
     var uf by remember { mutableStateOf("") }
+    var phone by remember { mutableStateOf("") }
     var schedule by remember { mutableStateOf("") }
     var active by remember { mutableStateOf(true) }
     var managerName by remember { mutableStateOf("") }
@@ -49,6 +54,7 @@ fun AdminScreen(api: Api, unitId: Int? = null, onBack: () -> Unit) {
         neighborhood = unit.bairro
         city = unit.cidade
         uf = unit.uf
+        phone = unit.telefone.orEmpty()
         schedule = unit.horarioFuncionamento.orEmpty()
         active = unit.ativo
     }
@@ -81,6 +87,8 @@ fun AdminScreen(api: Api, unitId: Int? = null, onBack: () -> Unit) {
                     bairro = neighborhood,
                     cidade = city,
                     uf = uf,
+                    // Sem este campo a API entende que a unidade ficou sem telefone e apaga o que havia
+                    telefone = phone.ifBlank { null },
                     horarioFuncionamento = schedule.ifBlank { null },
                     ativo = active
                 )
@@ -90,8 +98,8 @@ fun AdminScreen(api: Api, unitId: Int? = null, onBack: () -> Unit) {
                 feedback = if (unitId == null) "Unidade criada com sucesso." else "Unidade atualizada com sucesso."
                 error = null
                 managers = api.usuarios("GESTOR").filter { it.unidadeId == saved.id }
-            } catch (_: Exception) {
-                error = "Não foi possível salvar a unidade. Confira os dados."
+            } catch (e: Exception) {
+                error = e.mensagemParaUsuario("Não foi possível salvar a unidade. Confira os dados.")
                 feedback = null
             }
         }
@@ -114,8 +122,8 @@ fun AdminScreen(api: Api, unitId: Int? = null, onBack: () -> Unit) {
                 managerPassword = ""
                 feedback = "Gestor adicionado com sucesso."
                 error = null
-            } catch (_: Exception) {
-                error = "Não foi possível adicionar o gestor. Confira os dados."
+            } catch (e: Exception) {
+                error = e.mensagemParaUsuario("Não foi possível adicionar o gestor. Confira os dados.")
                 feedback = null
             }
         }
@@ -129,8 +137,8 @@ fun AdminScreen(api: Api, unitId: Int? = null, onBack: () -> Unit) {
                 managerToDelete = null
                 feedback = "Gestor removido com sucesso."
                 error = null
-            } catch (_: Exception) {
-                error = "Não foi possível remover o gestor."
+            } catch (e: Exception) {
+                error = e.mensagemParaUsuario("Não foi possível remover o gestor.")
             }
         }
     }
@@ -143,8 +151,8 @@ fun AdminScreen(api: Api, unitId: Int? = null, onBack: () -> Unit) {
                 feedback = "Unidade excluída com sucesso."
                 deleteUnitDialog = false
                 onBack()
-            } catch (_: Exception) {
-                error = "A unidade não pode ser excluída. Tente desativá-la."
+            } catch (e: Exception) {
+                error = e.mensagemParaUsuario("A unidade não pode ser excluída. Tente desativá-la.")
                 deleteUnitDialog = false
             }
         }
@@ -153,9 +161,8 @@ fun AdminScreen(api: Api, unitId: Int? = null, onBack: () -> Unit) {
     Column(
         Modifier
             .fillMaxSize()
+            .safeDrawingPadding() // barra de status, barra de navegação e teclado
             .verticalScroll(rememberScrollState())
-            .imePadding()
-            .navigationBarsPadding()
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
@@ -196,6 +203,14 @@ fun AdminScreen(api: Api, unitId: Int? = null, onBack: () -> Unit) {
                 modifier = Modifier.width(72.dp)
             )
         }
+        OutlinedTextField(
+            phone,
+            { phone = it },
+            label = { Text("Telefone") },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+            modifier = Modifier.fillMaxWidth()
+        )
         OutlinedTextField(schedule, { schedule = it }, label = { Text("Horário de funcionamento") }, modifier = Modifier.fillMaxWidth())
         if (currentUnitId != null) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -227,7 +242,15 @@ fun AdminScreen(api: Api, unitId: Int? = null, onBack: () -> Unit) {
             Text("Adicionar gestor", style = MaterialTheme.typography.titleMedium)
             OutlinedTextField(managerName, { managerName = it }, label = { Text("Nome") }, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(managerEmail, { managerEmail = it }, label = { Text("E-mail") }, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(managerPassword, { managerPassword = it }, label = { Text("Senha temporária") }, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(
+                managerPassword,
+                { managerPassword = it },
+                label = { Text("Senha temporária") },
+                singleLine = true,
+                visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                modifier = Modifier.fillMaxWidth()
+            )
             Button(onClick = { createManager() }, modifier = Modifier.fillMaxWidth()) { Text("Adicionar gestor") }
             OutlinedButton(onClick = { deleteUnitDialog = true }, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Outlined.Delete, contentDescription = null)
@@ -241,7 +264,7 @@ fun AdminScreen(api: Api, unitId: Int? = null, onBack: () -> Unit) {
         AlertDialog(
             onDismissRequest = { managerToDelete = null },
             title = { Text("Remover gestor?") },
-            text = { Text("A conta de ${manager.nome} perderá o vínculo com esta unidade.") },
+            text = { Text("A conta de ${manager.nome} será removida e ela perderá o acesso ao sistema.") },
             confirmButton = { Button(onClick = { removeManager(manager) }) { Text("Remover") } },
             dismissButton = { TextButton(onClick = { managerToDelete = null }) { Text("Cancelar") } }
         )

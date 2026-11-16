@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import br.com.saudeinsumos.data.*
 import br.com.saudeinsumos.network.Api
+import br.com.saudeinsumos.network.mensagemParaUsuario
 import kotlinx.coroutines.launch
 
 @Composable
@@ -52,8 +53,8 @@ fun AlertsScreen(api: Api, gestor: Boolean, onHome: () -> Unit, onUser: () -> Un
                                             try {
                                                 api.resolver(alerta.id, ResolverRequest(null))
                                                 load()
-                                            } catch (_: Exception) {
-                                                error = "Não foi possível resolver o alerta."
+                                            } catch (e: Exception) {
+                                                error = e.mensagemParaUsuario("Não foi possível resolver o alerta.")
                                             }
                                         }
                                     }) { Text("Marcar como resolvido") }

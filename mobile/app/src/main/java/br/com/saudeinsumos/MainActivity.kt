@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.navigation.compose.NavHost
@@ -25,6 +26,9 @@ private const val DETAIL = "detail/{id}"
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // No Android 15 o app desenha por baixo das barras do sistema. Isto deixa os ícones da
+        // barra de status visíveis; cada tela reserva o espaço das barras (Scaffold ou safeDrawingPadding).
+        enableEdgeToEdge()
         val store = AuthStore(this)
         setContent { MaterialTheme { App(store) } }
     }

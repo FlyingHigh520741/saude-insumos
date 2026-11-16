@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import br.com.saudeinsumos.data.*
 import br.com.saudeinsumos.network.Api
+import br.com.saudeinsumos.network.mensagemParaUsuario
 import kotlinx.coroutines.launch
 
 private data class PendingAdd(val item: Item, val quantidade: Int, val quantidadeMinima: Int)
@@ -87,8 +88,8 @@ fun DetailScreen(api: Api, id: Int, canManage: Boolean, onBack: () -> Unit) {
                 editing = false
                 saved = true
                 load()
-            } catch (_: Exception) {
-                error = "Não foi possível salvar todas as alterações."
+            } catch (e: Exception) {
+                error = e.mensagemParaUsuario("Não foi possível salvar todas as alterações.")
             } finally {
                 saving = false
             }
@@ -97,7 +98,8 @@ fun DetailScreen(api: Api, id: Int, canManage: Boolean, onBack: () -> Unit) {
 
     LaunchedEffect(id) { load() }
 
-    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    // safeDrawingPadding: o botão Voltar fica abaixo da barra de status, onde o toque funciona
+    Column(Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         TextButton(onClick = onBack) { Text("← Voltar") }
         error?.let {
             Text(it, color = MaterialTheme.colorScheme.error)
