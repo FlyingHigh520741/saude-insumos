@@ -1,0 +1,2256 @@
+{
+  "openapi": "3.0.4",
+  "info": {
+    "title": "Saúde & Insumos API",
+    "description": "Consulta de disponibilidade de medicamentos e cestas básicas em postos de saúde e ONGs, com monitoramento de temperatura e umidade do estoque. FIAP · Global Solution 2026/2 · CitizenTech.",
+    "version": "v1"
+  },
+  "paths": {
+    "/api/alertas": {
+      "get": {
+        "tags": [
+          "Alertas"
+        ],
+        "summary": "Lista os alertas: abertos primeiro, mais recentes antes.",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "description": "ABERTO ou RESOLVIDO. Sem filtro, traz os dois.",
+            "schema": {
+              "$ref": "#/components/schemas/StatusAlerta"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AlertaResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token, ou token inválido ou expirado"
+          },
+          "403": {
+            "description": "O perfil do usuário não tem permissão"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/alertas/{id}/resolver": {
+      "post": {
+        "tags": [
+          "Alertas"
+        ],
+        "summary": "Marca o alerta como resolvido, com o que foi feito.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolverAlertaRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolverAlertaRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolverAlertaRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertaResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token, ou token inválido ou expirado"
+          },
+          "403": {
+            "description": "O perfil do usuário não tem permissão"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/auth/registrar": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Cria a conta de um cidadão.",
+        "description": "A senha é guardada só como hash BCrypt. Gestores e administradores são cadastrados pelo admin.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegistroRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegistroRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegistroRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsuarioResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Faz login e devolve o token de acesso (JWT).",
+        "description": "Envie o token nas próximas requisições no cabeçalho `Authorization: Bearer {token}`.\r\nNo Swagger, clique em <b>Authorize</b> e cole só o token.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/eu": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Dados do usuário dono do token.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsuarioResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token, ou token inválido ou expirado"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/disponibilidade": {
+      "get": {
+        "tags": [
+          "Estoques"
+        ],
+        "summary": "Onde encontrar um item: unidades que o têm, com situação e hora da última atualização.",
+        "description": "Ordem: disponível, baixo e por último em falta; com mais quantidade primeiro.",
+        "parameters": [
+          {
+            "name": "item",
+            "in": "query",
+            "description": "Parte do nome do item, sem diferenciar maiúsculas (ex.: \"insulina\").",
+            "required": true,
+            "schema": {
+              "minLength": 2,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DisponibilidadeResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token, ou token inválido ou expirado"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/unidades/{unidadeId}/estoque": {
+      "get": {
+        "tags": [
+          "Estoques"
+        ],
+        "summary": "Estoque completo de uma unidade.",
+        "parameters": [
+          {
+            "name": "unidadeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EstoqueResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token, ou token inválido ou expirado"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Estoques"
+        ],
+        "summary": "Coloca no estoque da unidade um item que ela ainda não tinha.",
+        "description": "Gestor só na própria unidade. Item que já está no estoque devolve 409.",
+        "parameters": [
+          {
+            "name": "unidadeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovoEstoqueRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovoEstoqueRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovoEstoqueRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstoqueResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token, ou token inválido ou expirado"
+          },
+          "403": {
+            "description": "O perfil do usuário não tem permissão"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/estoques/{id}": {
+      "put": {
+        "tags": [
+          "Estoques"
+        ],
+        "summary": "Atualiza a quantidade de um item no estoque.",
+        "description": "Gestor só altera a própria unidade (outra unidade devolve 403). Admin altera qualquer uma.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AtualizarEstoqueRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AtualizarEstoqueRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/AtualizarEstoqueRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstoqueResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token, ou token inválido ou expirado"
+          },
+          "403": {
+            "description": "O perfil do usuário não tem permissão"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/itens": {
+      "get": {
+        "tags": [
+          "Itens"
+        ],
+        "summary": "Lista os itens, com filtros opcionais.",
+        "parameters": [
+          {
+            "name": "categoria",
+            "in": "query",
+            "description": "MEDICAMENTO, CESTA_BASICA, ALIMENTO ou HIGIENE.",
+            "schema": {
+              "$ref": "#/components/schemas/CategoriaItem"
+            }
+          },
+          {
+            "name": "busca",
+            "in": "query",
+            "description": "Parte do nome, sem diferenciar maiúsculas (ex.: \"insulina\").",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "incluirInativos",
+            "in": "query",
+            "description": "Inclui itens desativados.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ItemResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token, ou token inválido ou expirado"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Itens"
+        ],
+        "summary": "Cadastra um item.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token, ou token inválido ou expirado"
+          },
+          "403": {
+            "description": "O perfil do usuário não tem permissão"
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/itens/{id}": {
+      "get": {
+        "tags": [
+          "Itens"
+        ],
+        "summary": "Busca um item pelo id.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token, ou token inválido ou expirado"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Itens"
+        ],
+        "summary": "Atualiza todos os dados de um item.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token, ou token inválido ou expirado"
+          },
+          "403": {
+            "description": "O perfil do usuário não tem permissão"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Itens"
+        ],
+        "summary": "Exclui um item que não está em nenhum estoque. Caso contrário, devolve 409.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "Sem token, ou token inválido ou expirado"
+          },
+          "403": {
+            "description": "O perfil do usuário não tem permissão"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/leituras": {
+      "post": {
+        "tags": [
+          "Leituras"
+        ],
+        "summary": "Registra a leitura de um sensor e abre alerta se ela sair da faixa segura.",
+        "description": "Não usa login de usuário: o sensor se identifica pela própria chave, no cabeçalho\r\n`X-Chave-Dispositivo`. Chaves de demonstração: `dev-` + código do sensor\r\n(ex.: `dev-UBS01-GEL-TEMP`). Leituras seguidas fora da faixa não duplicam o alerta em aberto.",
+        "parameters": [
+          {
+            "name": "X-Chave-Dispositivo",
+            "in": "header",
+            "description": "Chave do dispositivo.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Valor medido.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LeituraRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LeituraRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/LeituraRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeituraResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/unidades": {
+      "get": {
+        "tags": [
+          "Unidades"
+        ],
+        "summary": "Lista as unidades, com filtros opcionais.",
+        "parameters": [
+          {
+            "name": "tipo",
+            "in": "query",
+            "description": "POSTO_SAUDE ou ONG.",
+            "schema": {
+              "$ref": "#/components/schemas/TipoUnidade"
+            }
+          },
+          {
+            "name": "cidade",
+            "in": "query",
+            "description": "Nome exato da cidade, sem diferenciar maiúsculas.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "incluirInativas",
+            "in": "query",
+            "description": "Inclui unidades desativadas.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UnidadeResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token, ou token inválido ou expirado"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Unidades"
+        ],
+        "summary": "Cadastra uma unidade.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnidadeRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnidadeRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnidadeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnidadeResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token, ou token inválido ou expirado"
+          },
+          "403": {
+            "description": "O perfil do usuário não tem permissão"
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/unidades/{id}": {
+      "get": {
+        "tags": [
+          "Unidades"
+        ],
+        "summary": "Busca uma unidade pelo id.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnidadeResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token, ou token inválido ou expirado"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Unidades"
+        ],
+        "summary": "Atualiza todos os dados de uma unidade.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnidadeRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnidadeRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnidadeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnidadeResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token, ou token inválido ou expirado"
+          },
+          "403": {
+            "description": "O perfil do usuário não tem permissão"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Unidades"
+        ],
+        "summary": "Exclui uma unidade sem vínculos. Com vínculos, devolve 409 e a orientação de desativar.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "Sem token, ou token inválido ou expirado"
+          },
+          "403": {
+            "description": "O perfil do usuário não tem permissão"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/usuarios": {
+      "get": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "Lista os usuários, com filtro opcional por perfil.",
+        "parameters": [
+          {
+            "name": "perfil",
+            "in": "query",
+            "description": "CIDADAO, GESTOR ou ADMIN.",
+            "schema": {
+              "$ref": "#/components/schemas/PerfilUsuario"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UsuarioResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token, ou token inválido ou expirado"
+          },
+          "403": {
+            "description": "O perfil do usuário não tem permissão"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "Cadastra um usuário de qualquer perfil. Gestor precisa de unidadeId.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovoUsuarioRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovoUsuarioRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovoUsuarioRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsuarioResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token, ou token inválido ou expirado"
+          },
+          "403": {
+            "description": "O perfil do usuário não tem permissão"
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/usuarios/{id}": {
+      "get": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "Busca um usuário pelo id.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsuarioResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token, ou token inválido ou expirado"
+          },
+          "403": {
+            "description": "O perfil do usuário não tem permissão"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AlertaResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Id do alerta.",
+            "format": "int32"
+          },
+          "status": {
+            "$ref": "#/components/schemas/StatusAlerta"
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/TipoAlerta"
+          },
+          "sensor": {
+            "$ref": "#/components/schemas/SensorResumo"
+          },
+          "valorLido": {
+            "type": "number",
+            "description": "Valor da leitura que abriu o alerta.",
+            "format": "double"
+          },
+          "abertoEm": {
+            "type": "string",
+            "description": "Quando o alerta foi aberto (UTC).",
+            "format": "date-time"
+          },
+          "resolvidoEm": {
+            "type": "string",
+            "description": "Quando foi resolvido (UTC), se já foi.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "resolvidoPor": {
+            "type": "string",
+            "description": "Nome de quem resolveu.",
+            "nullable": true
+          },
+          "observacao": {
+            "type": "string",
+            "description": "O que foi feito.",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Ocorrência aberta quando uma leitura saiu da faixa segura."
+      },
+      "AtualizarEstoqueRequest": {
+        "required": [
+          "quantidade"
+        ],
+        "type": "object",
+        "properties": {
+          "quantidade": {
+            "maximum": 1000000,
+            "minimum": 0,
+            "type": "integer",
+            "format": "int32",
+            "example": 42
+          },
+          "quantidadeMinima": {
+            "maximum": 1000000,
+            "minimum": 0,
+            "type": "integer",
+            "description": "Opcional. Se não for enviada, o mínimo atual é mantido.",
+            "format": "int32",
+            "nullable": true,
+            "example": 20
+          }
+        },
+        "additionalProperties": false,
+        "description": "Nova quantidade de um item no estoque da unidade."
+      },
+      "CategoriaItem": {
+        "enum": [
+          "MEDICAMENTO",
+          "CESTA_BASICA",
+          "ALIMENTO",
+          "HIGIENE"
+        ],
+        "type": "string"
+      },
+      "DisponibilidadeResponse": {
+        "type": "object",
+        "properties": {
+          "unidade": {
+            "$ref": "#/components/schemas/UnidadeResumo"
+          },
+          "item": {
+            "$ref": "#/components/schemas/ItemResumo"
+          },
+          "quantidade": {
+            "type": "integer",
+            "description": "Quantidade atual na unidade.",
+            "format": "int32"
+          },
+          "situacao": {
+            "$ref": "#/components/schemas/SituacaoEstoque"
+          },
+          "atualizadoEm": {
+            "type": "string",
+            "description": "Quando o gestor atualizou essa quantidade pela última vez (UTC).",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Onde encontrar um item: a unidade, a quantidade e a situação."
+      },
+      "EstoqueResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Id do registro de estoque (usado no PUT /api/estoques/{id}).",
+            "format": "int32"
+          },
+          "unidadeId": {
+            "type": "integer",
+            "description": "Unidade dona deste estoque.",
+            "format": "int32"
+          },
+          "item": {
+            "$ref": "#/components/schemas/ItemResumo"
+          },
+          "quantidade": {
+            "type": "integer",
+            "description": "Quantidade atual.",
+            "format": "int32"
+          },
+          "quantidadeMinima": {
+            "type": "integer",
+            "description": "Até este valor a situação é BAIXO.",
+            "format": "int32"
+          },
+          "situacao": {
+            "$ref": "#/components/schemas/SituacaoEstoque"
+          },
+          "atualizadoEm": {
+            "type": "string",
+            "description": "Quando a quantidade foi atualizada pela última vez (UTC).",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Um item no estoque de uma unidade."
+      },
+      "ItemRequest": {
+        "required": [
+          "categoria",
+          "nome",
+          "unidadeMedida"
+        ],
+        "type": "object",
+        "properties": {
+          "nome": {
+            "maxLength": 120,
+            "minLength": 2,
+            "type": "string",
+            "example": "Amoxicilina 500 mg"
+          },
+          "categoria": {
+            "$ref": "#/components/schemas/CategoriaItem"
+          },
+          "unidadeMedida": {
+            "maxLength": 20,
+            "minLength": 1,
+            "type": "string",
+            "example": "caixa"
+          },
+          "descricao": {
+            "maxLength": 300,
+            "minLength": 0,
+            "type": "string",
+            "nullable": true,
+            "example": "Antibiótico, caixa com 21 cápsulas"
+          },
+          "requerRefrigeracao": {
+            "type": "boolean",
+            "description": "Itens refrigerados ficam em risco quando o sensor de temperatura dispara alerta."
+          },
+          "ativo": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Dados para criar ou atualizar um item."
+      },
+      "ItemResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "nome": {
+            "type": "string",
+            "nullable": true
+          },
+          "categoria": {
+            "$ref": "#/components/schemas/CategoriaItem"
+          },
+          "unidadeMedida": {
+            "type": "string",
+            "nullable": true
+          },
+          "descricao": {
+            "type": "string",
+            "nullable": true
+          },
+          "requerRefrigeracao": {
+            "type": "boolean"
+          },
+          "ativo": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Item devolvido pela API."
+      },
+      "ItemResumo": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "nome": {
+            "type": "string",
+            "nullable": true
+          },
+          "categoria": {
+            "$ref": "#/components/schemas/CategoriaItem"
+          },
+          "unidadeMedida": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "LeituraRequest": {
+        "required": [
+          "valor"
+        ],
+        "type": "object",
+        "properties": {
+          "valor": {
+            "maximum": 200,
+            "minimum": -100,
+            "type": "number",
+            "description": "Temperatura em °C ou umidade relativa em %, conforme o tipo do sensor.",
+            "format": "double",
+            "example": 9.4
+          }
+        },
+        "additionalProperties": false,
+        "description": "Medição enviada por um sensor."
+      },
+      "LeituraResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Id da leitura gravada.",
+            "format": "int64"
+          },
+          "sensor": {
+            "type": "string",
+            "description": "Código do sensor que enviou.",
+            "nullable": true
+          },
+          "valor": {
+            "type": "number",
+            "description": "Valor lido.",
+            "format": "double"
+          },
+          "limiteMinimo": {
+            "type": "number",
+            "description": "Início da faixa segura do sensor.",
+            "format": "double"
+          },
+          "limiteMaximo": {
+            "type": "number",
+            "description": "Fim da faixa segura do sensor.",
+            "format": "double"
+          },
+          "dentroDaFaixa": {
+            "type": "boolean",
+            "description": "Falso quando o valor saiu da faixa segura."
+          },
+          "alertaAbertoId": {
+            "type": "integer",
+            "description": "Alerta em aberto deste sensor (novo ou já existente), se houver.",
+            "format": "int32",
+            "nullable": true
+          },
+          "novoAlerta": {
+            "type": "boolean",
+            "description": "Verdadeiro quando esta leitura abriu o alerta."
+          },
+          "registradoEm": {
+            "type": "string",
+            "description": "Quando a leitura foi gravada (UTC).",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Resultado de uma leitura: se está dentro da faixa e se abriu alerta."
+      },
+      "LoginRequest": {
+        "required": [
+          "email",
+          "senha"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "minLength": 1,
+            "type": "string",
+            "example": "maria@email.com"
+          },
+          "senha": {
+            "minLength": 1,
+            "type": "string",
+            "example": "Senha@123"
+          }
+        },
+        "additionalProperties": false,
+        "description": "E-mail e senha para entrar no sistema."
+      },
+      "LoginResponse": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "Enviar nas próximas requisições no cabeçalho Authorization: Bearer {token}.",
+            "nullable": true
+          },
+          "expiraEm": {
+            "type": "string",
+            "description": "Data e hora (UTC) em que o token deixa de valer.",
+            "format": "date-time"
+          },
+          "usuario": {
+            "$ref": "#/components/schemas/UsuarioResponse"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Token de acesso e dados do usuário logado."
+      },
+      "NovoEstoqueRequest": {
+        "required": [
+          "itemId",
+          "quantidade"
+        ],
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "integer",
+            "format": "int32",
+            "example": 7
+          },
+          "quantidade": {
+            "maximum": 1000000,
+            "minimum": 0,
+            "type": "integer",
+            "format": "int32",
+            "example": 30
+          },
+          "quantidadeMinima": {
+            "maximum": 1000000,
+            "minimum": 0,
+            "type": "integer",
+            "description": "Abaixo deste valor a situação vira BAIXO. Padrão: 0.",
+            "format": "int32",
+            "nullable": true,
+            "example": 10
+          }
+        },
+        "additionalProperties": false,
+        "description": "Item que passa a fazer parte do estoque da unidade."
+      },
+      "NovoUsuarioRequest": {
+        "required": [
+          "email",
+          "nome",
+          "perfil",
+          "senha"
+        ],
+        "type": "object",
+        "properties": {
+          "nome": {
+            "maxLength": 120,
+            "minLength": 3,
+            "type": "string",
+            "example": "Ana Souza"
+          },
+          "email": {
+            "maxLength": 160,
+            "minLength": 0,
+            "type": "string",
+            "format": "email",
+            "example": "ana.souza@email.com"
+          },
+          "senha": {
+            "maxLength": 64,
+            "minLength": 8,
+            "pattern": "^(?=.*[A-Za-z])(?=.*\\d).+$",
+            "type": "string",
+            "description": "De 8 a 64 caracteres, com pelo menos uma letra e um número.",
+            "example": "Senha@123"
+          },
+          "perfil": {
+            "$ref": "#/components/schemas/PerfilUsuario"
+          },
+          "unidadeId": {
+            "type": "integer",
+            "description": "Obrigatório para GESTOR (a unidade que ele administra). Deve ficar vazio nos outros perfis.",
+            "format": "int32",
+            "nullable": true,
+            "example": 2
+          }
+        },
+        "additionalProperties": false,
+        "description": "Dados para o admin cadastrar um usuário de qualquer perfil."
+      },
+      "PerfilUsuario": {
+        "enum": [
+          "CIDADAO",
+          "GESTOR",
+          "ADMIN"
+        ],
+        "type": "string"
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "instance": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": {}
+      },
+      "RegistroRequest": {
+        "required": [
+          "email",
+          "nome",
+          "senha"
+        ],
+        "type": "object",
+        "properties": {
+          "nome": {
+            "maxLength": 120,
+            "minLength": 3,
+            "type": "string",
+            "example": "Ana Souza"
+          },
+          "email": {
+            "maxLength": 160,
+            "minLength": 0,
+            "type": "string",
+            "format": "email",
+            "example": "ana.souza@email.com"
+          },
+          "senha": {
+            "maxLength": 64,
+            "minLength": 8,
+            "pattern": "^(?=.*[A-Za-z])(?=.*\\d).+$",
+            "type": "string",
+            "description": "De 8 a 64 caracteres, com pelo menos uma letra e um número.",
+            "example": "Senha@123"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Dados para o cidadão criar a própria conta."
+      },
+      "ResolverAlertaRequest": {
+        "type": "object",
+        "properties": {
+          "observacao": {
+            "maxLength": 300,
+            "minLength": 0,
+            "type": "string",
+            "nullable": true,
+            "example": "Porta da geladeira mal fechada. Vacinas conferidas e mantidas."
+          }
+        },
+        "additionalProperties": false,
+        "description": "O que o gestor anotou ao resolver o alerta."
+      },
+      "SensorResumo": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "codigo": {
+            "type": "string",
+            "nullable": true
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/TipoSensor"
+          },
+          "local": {
+            "type": "string",
+            "nullable": true
+          },
+          "limiteMinimo": {
+            "type": "number",
+            "format": "double"
+          },
+          "limiteMaximo": {
+            "type": "number",
+            "format": "double"
+          },
+          "unidadeId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "unidade": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Sensor, onde fica e qual a faixa segura."
+      },
+      "SituacaoEstoque": {
+        "enum": [
+          "DISPONIVEL",
+          "BAIXO",
+          "EM_FALTA"
+        ],
+        "type": "string"
+      },
+      "StatusAlerta": {
+        "enum": [
+          "ABERTO",
+          "RESOLVIDO"
+        ],
+        "type": "string"
+      },
+      "TipoAlerta": {
+        "enum": [
+          "ACIMA_DO_LIMITE",
+          "ABAIXO_DO_LIMITE"
+        ],
+        "type": "string"
+      },
+      "TipoSensor": {
+        "enum": [
+          "TEMPERATURA",
+          "UMIDADE"
+        ],
+        "type": "string"
+      },
+      "TipoUnidade": {
+        "enum": [
+          "POSTO_SAUDE",
+          "ONG"
+        ],
+        "type": "string"
+      },
+      "UnidadeRequest": {
+        "required": [
+          "bairro",
+          "cidade",
+          "endereco",
+          "nome",
+          "tipo",
+          "uf"
+        ],
+        "type": "object",
+        "properties": {
+          "nome": {
+            "maxLength": 120,
+            "minLength": 3,
+            "type": "string",
+            "example": "UBS Parque das Árvores"
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/TipoUnidade"
+          },
+          "endereco": {
+            "maxLength": 200,
+            "minLength": 5,
+            "type": "string",
+            "example": "Rua das Palmeiras, 300"
+          },
+          "bairro": {
+            "maxLength": 80,
+            "minLength": 2,
+            "type": "string",
+            "example": "Parque das Árvores"
+          },
+          "cidade": {
+            "maxLength": 80,
+            "minLength": 2,
+            "type": "string",
+            "example": "São Paulo"
+          },
+          "uf": {
+            "minLength": 1,
+            "pattern": "^[A-Za-z]{2}$",
+            "type": "string",
+            "example": "SP"
+          },
+          "telefone": {
+            "pattern": "^[0-9()+\\-\\s]{8,20}$",
+            "type": "string",
+            "nullable": true,
+            "example": "(11) 3000-1003"
+          },
+          "horarioFuncionamento": {
+            "maxLength": 120,
+            "minLength": 0,
+            "type": "string",
+            "nullable": true,
+            "example": "Seg a sex, 7h às 19h"
+          },
+          "ativo": {
+            "type": "boolean",
+            "description": "Unidade inativa não aparece para o cidadão."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Dados para criar ou atualizar uma unidade."
+      },
+      "UnidadeResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "nome": {
+            "type": "string",
+            "nullable": true
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/TipoUnidade"
+          },
+          "endereco": {
+            "type": "string",
+            "nullable": true
+          },
+          "bairro": {
+            "type": "string",
+            "nullable": true
+          },
+          "cidade": {
+            "type": "string",
+            "nullable": true
+          },
+          "uf": {
+            "type": "string",
+            "nullable": true
+          },
+          "telefone": {
+            "type": "string",
+            "nullable": true
+          },
+          "horarioFuncionamento": {
+            "type": "string",
+            "nullable": true
+          },
+          "ativo": {
+            "type": "boolean"
+          },
+          "criadoEm": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Unidade devolvida pela API."
+      },
+      "UnidadeResumo": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "nome": {
+            "type": "string",
+            "nullable": true
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/TipoUnidade"
+          },
+          "endereco": {
+            "type": "string",
+            "nullable": true
+          },
+          "bairro": {
+            "type": "string",
+            "nullable": true
+          },
+          "cidade": {
+            "type": "string",
+            "nullable": true
+          },
+          "telefone": {
+            "type": "string",
+            "nullable": true
+          },
+          "horarioFuncionamento": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "O que o cidadão precisa saber da unidade para ir até lá."
+      },
+      "UsuarioResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "nome": {
+            "type": "string",
+            "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "perfil": {
+            "$ref": "#/components/schemas/PerfilUsuario"
+          },
+          "unidadeId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Usuário devolvido pela API. Senha e hash nunca saem daqui."
+      }
+    },
+    "securitySchemes": {
+      "Bearer": {
+        "type": "http",
+        "description": "Faça login em POST /api/auth/login e cole aqui só o token (sem a palavra Bearer).",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Alertas"
+    },
+    {
+      "name": "Auth"
+    },
+    {
+      "name": "Estoques"
+    },
+    {
+      "name": "Itens"
+    },
+    {
+      "name": "Leituras"
+    },
+    {
+      "name": "Unidades"
+    },
+    {
+      "name": "Usuarios"
+    }
+  ]
+}
