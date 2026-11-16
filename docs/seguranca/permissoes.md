@@ -48,6 +48,8 @@ Parte 5 da entrega · Segurança, item 02 (controle de acesso)
 4. **Seguro por padrão.** Uma política global (`FallbackPolicy`) exige login em todo endpoint que não declare nada. Um endpoint novo esquecido sem `[Authorize]` já nasce protegido.
 5. **Respostas padronizadas.** 401 e 403 voltam no formato ProblemDetails, em português (`Infrastructure/RespostasDeAutenticacao.cs`).
 
+As demais práticas de segurança (hash de senha, limite de tentativas, proteção contra SQL injection e XSS, segredos fora do repositório) estão em [`boas-praticas.md`](boas-praticas.md).
+
 ## Usuários de demonstração
 
 Senha de todos: `Senha@123`

@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using SaudeInsumos.Api.Dtos;
 using SaudeInsumos.Api.Infrastructure;
 using SaudeInsumos.Api.Services;
@@ -15,6 +16,8 @@ public class AuthController(IAuthService service) : ControllerBase
     /// <summary>Cria a conta de um cidadão.</summary>
     /// <remarks>A senha é guardada só como hash BCrypt. Gestores e administradores são cadastrados pelo admin.</remarks>
     [HttpPost("registrar")]
+    [EnableRateLimiting(LimiteDeTentativas.Login)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
     [AllowAnonymous]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -31,6 +34,8 @@ public class AuthController(IAuthService service) : ControllerBase
     /// No Swagger, clique em <b>Authorize</b> e cole só o token.
     /// </remarks>
     [HttpPost("login")]
+    [EnableRateLimiting(LimiteDeTentativas.Login)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
     [AllowAnonymous]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]

@@ -121,7 +121,9 @@ A API sobe em `http://localhost:5035`. O Swagger, com todos os endpoints e exemp
 
 **Perfis.** Todos consultam unidades, itens e a disponibilidade. O gestor atualiza o estoque e resolve os alertas só da própria unidade. O admin cadastra, edita e exclui unidades e itens, gerencia usuários e altera o estoque de qualquer unidade. A tabela completa está em [`docs/seguranca/permissoes.md`](docs/seguranca/permissoes.md).
 
-Camadas, de fora para dentro: `Controllers` (HTTP) → `Services` (regras de negócio) → `Repositories` (acesso a dados) → `Data/AppDbContext` (EF Core sobre as tabelas do `schema.sql`). Erros seguem o padrão ProblemDetails, com status 400, 401, 403, 404 e 409 conforme o caso.
+**Segurança.** Login e cadastro aceitam até 5 tentativas por minuto por IP (depois disso, 429). As 12 práticas de segurança adotadas, onde ficam no código e como conferir cada uma estão em [`docs/seguranca/boas-praticas.md`](docs/seguranca/boas-praticas.md).
+
+Camadas, de fora para dentro: `Controllers` (HTTP) → `Services` (regras de negócio) → `Repositories` (acesso a dados) → `Data/AppDbContext` (EF Core sobre as tabelas do `schema.sql`). Erros seguem o padrão ProblemDetails, com status 400, 401, 403, 404, 409 e 429 conforme o caso.
 
 ### 3. Simulador IoT
 

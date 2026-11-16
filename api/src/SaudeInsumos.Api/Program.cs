@@ -110,6 +110,9 @@ builder.Services.AddControllers(o =>
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<TratadorDeExcecoes>();
 
+// Limite de tentativas no login e no cadastro (força bruta): 5 por minuto por IP
+builder.Services.AddLimiteDeTentativas();
+
 // ---------------------------------------------------------------------------
 // Documentação (Swagger)
 // ---------------------------------------------------------------------------
@@ -145,6 +148,23 @@ var app = builder.Build();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
+// Cabeçalhos de segurança em todas as respostas
+app.Use(async (context, next) =>
+{
+    var cabecalhos = context.Response.Headers;
+    cabecalhos.XContentTypeOptions = "nosniff";     // o navegador não "adivinha" o tipo: JSON nunca vira HTML/script
+    cabecalhos.XFrameOptions = "DENY";              // a API não pode ser embutida em outra página (clickjacking)
+    cabecalhos["Referrer-Policy"] = "no-referrer";  // não vaza a URL da API para outros sites
+    await next();
+});
+
+// Fora do desenvolvimento, só HTTPS: senha e token nunca trafegam em texto aberto
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHsts();
+    app.UseHttpsRedirection();
+}
+
 // Swagger só em desenvolvimento: em produção a documentação não fica exposta.
 if (app.Environment.IsDevelopment())
 {
@@ -152,6 +172,8 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI(c => c.DocumentTitle = "Saúde & Insumos API");
     app.MapGet("/", () => Results.Redirect("/swagger")).ExcludeFromDescription().AllowAnonymous();
 }
+
+app.UseRateLimiter();
 
 // Primeiro descobre quem é o usuário (token), depois confere se ele pode acessar
 app.UseAuthentication();
