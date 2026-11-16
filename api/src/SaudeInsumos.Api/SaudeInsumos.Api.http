@@ -27,8 +27,69 @@ Content-Type: application/json
   "senha": "Senha@123"
 }
 
+### Login do gestor da UBS Vila Esperança, unidade 1 (200)
+# @name gestor
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "gestor.ubs@saudeinsumos.org",
+  "senha": "Senha@123"
+}
+
 @tokenAdmin = {{admin.response.body.token}}
 @tokenCidada = {{cidada.response.body.token}}
+@tokenGestor = {{gestor.response.body.token}}
+
+### Onde tem insulina? (200: disponível primeiro, em falta por último)
+GET {{api}}/disponibilidade?item=insulina
+Authorization: Bearer {{tokenCidada}}
+
+### Busca sem informar o item (400)
+GET {{api}}/disponibilidade
+Authorization: Bearer {{tokenCidada}}
+
+### Estoque completo da unidade 1 (200)
+GET {{api}}/unidades/1/estoque
+Authorization: Bearer {{tokenCidada}}
+
+### Gestor da unidade 1 atualiza o estoque 2, Paracetamol da unidade 1 (200)
+PUT {{api}}/estoques/2
+Content-Type: application/json
+Authorization: Bearer {{tokenGestor}}
+
+{
+  "quantidade": 80
+}
+
+### Gestor da unidade 1 tentando alterar o estoque 9, que é da unidade 2 (403)
+PUT {{api}}/estoques/9
+Content-Type: application/json
+Authorization: Bearer {{tokenGestor}}
+
+{
+  "quantidade": 80
+}
+
+### Quantidade negativa (400)
+PUT {{api}}/estoques/2
+Content-Type: application/json
+Authorization: Bearer {{tokenGestor}}
+
+{
+  "quantidade": -5
+}
+
+### Gestor coloca cesta básica (item 7) no estoque da unidade 1 (201)
+POST {{api}}/unidades/1/estoque
+Content-Type: application/json
+Authorization: Bearer {{tokenGestor}}
+
+{
+  "itemId": 7,
+  "quantidade": 30,
+  "quantidadeMinima": 10
+}
 
 ### Dados do usuário logado (200)
 GET {{api}}/auth/eu

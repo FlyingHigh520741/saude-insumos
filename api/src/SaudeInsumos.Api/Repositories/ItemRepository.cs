@@ -16,10 +16,8 @@ public class ItemRepository(AppDbContext db) : IItemRepository
             consulta = consulta.Where(i => i.Categoria == categoria.Value);
         if (!string.IsNullOrWhiteSpace(busca))
         {
-            // O termo vai como parâmetro da consulta (nunca concatenado no SQL).
-            // Escapamos os curingas do LIKE para que "%" e "_" sejam buscados literalmente.
-            var termo = busca.Trim().Replace(@"\", @"\\").Replace("%", @"\%").Replace("_", @"\_");
-            consulta = consulta.Where(i => EF.Functions.ILike(i.Nome, $"%{termo}%"));
+            var padrao = BuscaPorTexto.Contem(busca);
+            consulta = consulta.Where(i => EF.Functions.ILike(i.Nome, padrao));
         }
 
         return consulta.OrderBy(i => i.Nome).ToListAsync();

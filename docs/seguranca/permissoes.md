@@ -25,8 +25,12 @@ Parte 5 da entrega · Segurança, item 02 (controle de acesso)
 | `POST`, `PUT`, `DELETE /api/itens` | 401 | ❌ | ❌ | ✅ |
 | `GET /api/usuarios` e `GET /api/usuarios/{id}` | 401 | ❌ | ❌ | ✅ |
 | `POST /api/usuarios` | 401 | ❌ | ❌ | ✅ |
+| `GET /api/disponibilidade?item=...` | 401 | ✅ | ✅ | ✅ |
+| `GET /api/unidades/{id}/estoque` | 401 | ✅ | ✅ | ✅ |
+| `PUT /api/estoques/{id}` | 401 | ❌ | ✅ só a própria unidade | ✅ |
+| `POST /api/unidades/{id}/estoque` | 401 | ❌ | ✅ só a própria unidade | ✅ |
 
-Os endpoints de estoque e de alertas (issues #9 e #11) seguem a mesma regra: o gestor altera o estoque e vê os alertas **só da própria unidade**, e o admin vê todas.
+**Gestor de outra unidade.** O perfil GESTOR passa pela checagem de perfil, mas o service confere se o estoque pertence à unidade que está no token dele (`unidade_id`). Se não pertencer, a resposta é 403 "Você só pode alterar o estoque da sua unidade." Os alertas (issue #11) seguirão a mesma regra.
 
 ## Como funciona no código
 

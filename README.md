@@ -112,10 +112,11 @@ A API sobe em `http://localhost:5035`. O Swagger, com todos os endpoints e exemp
 | Usuários (admin) | `GET /api/usuarios` · `GET /api/usuarios/{id}` · `POST /api/usuarios` |
 | Unidades | `GET /api/unidades` · `GET /api/unidades/{id}` · `POST /api/unidades` · `PUT /api/unidades/{id}` · `DELETE /api/unidades/{id}` |
 | Itens | `GET /api/itens` · `GET /api/itens/{id}` · `POST /api/itens` · `PUT /api/itens/{id}` · `DELETE /api/itens/{id}` |
+| Estoque e disponibilidade | `GET /api/disponibilidade?item=...` · `GET /api/unidades/{id}/estoque` · `POST /api/unidades/{id}/estoque` · `PUT /api/estoques/{id}` |
 
 **Login.** Toda a API exige login, exceto cadastro e login. `POST /api/auth/login` com um dos usuários de demonstração (ex.: `admin@saudeinsumos.org` / `Senha@123`) devolve um token JWT válido por 2 horas. Envie o token no cabeçalho `Authorization: Bearer {token}`. No Swagger, clique em **Authorize** e cole só o token. As senhas são guardadas apenas como hash BCrypt.
 
-**Perfis.** Cidadão e gestor consultam unidades e itens; só o admin cadastra, edita e exclui, e só ele gerencia usuários. A tabela completa está em [`docs/seguranca/permissoes.md`](docs/seguranca/permissoes.md).
+**Perfis.** Todos consultam unidades, itens e a disponibilidade. O gestor atualiza o estoque só da própria unidade. O admin cadastra, edita e exclui unidades e itens, gerencia usuários e altera o estoque de qualquer unidade. A tabela completa está em [`docs/seguranca/permissoes.md`](docs/seguranca/permissoes.md).
 
 Camadas, de fora para dentro: `Controllers` (HTTP) → `Services` (regras de negócio) → `Repositories` (acesso a dados) → `Data/AppDbContext` (EF Core sobre as tabelas do `schema.sql`). Erros seguem o padrão ProblemDetails, com status 400, 401, 403, 404 e 409 conforme o caso.
 

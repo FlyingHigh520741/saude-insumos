@@ -40,6 +40,8 @@ builder.Services.AddScoped<IItemService, ItemService>();
 builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IUsuarioService, UsuarioService>();
+builder.Services.AddScoped<IEstoqueRepository, EstoqueRepository>();
+builder.Services.AddScoped<IEstoqueService, EstoqueService>();
 builder.Services.AddSingleton<IGeradorDeToken, GeradorDeToken>();
 
 // ---------------------------------------------------------------------------

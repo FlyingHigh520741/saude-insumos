@@ -14,3 +14,6 @@ public class DadosInvalidosException(string mensagem) : Exception(mensagem);
 
 /// <summary>Credenciais inválidas ou sessão que não vale mais. Vira 401 Unauthorized.</summary>
 public class NaoAutorizadoException(string mensagem) : Exception(mensagem);
+
+/// <summary>Usuário logado, mas sem permissão sobre este registro (ex.: gestor de outra unidade). Vira 403 Forbidden.</summary>
+public class AcessoNegadoException(string mensagem) : Exception(mensagem);
