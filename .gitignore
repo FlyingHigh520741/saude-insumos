@@ -24,6 +24,7 @@ coverage*/
 # Android / Gradle (mobile/)
 .gradle/
 build/
+gradle-daemon-jvm.properties
 captures/
 .externalNativeBuild/
 .cxx/
