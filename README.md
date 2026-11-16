@@ -106,6 +106,12 @@ dotnet run
 
 A API sobe em `http://localhost:5035`. O Swagger, com todos os endpoints e exemplos, fica em **http://localhost:5035/swagger**. O arquivo [`SaudeInsumos.Api.http`](api/src/SaudeInsumos.Api/SaudeInsumos.Api.http) traz requisições prontas para testar pelo editor.
 
+**Documentação sem subir a API.** A especificação completa (OpenAPI 3) está exportada em [`docs/api/openapi.json`](docs/api/openapi.json). Ela abre no Postman (*Import* → selecione o arquivo, que vira uma coleção com todos os endpoints) ou em [editor.swagger.io](https://editor.swagger.io) (*File* → *Import file*). Para gerar de novo depois de mudar a API, com ela rodando:
+
+```bash
+curl.exe http://localhost:5035/swagger/v1/swagger.json -o docs/api/openapi.json
+```
+
 | Recurso | Endpoints |
 |---|---|
 | Autenticação | `POST /api/auth/registrar` · `POST /api/auth/login` · `GET /api/auth/eu` |
