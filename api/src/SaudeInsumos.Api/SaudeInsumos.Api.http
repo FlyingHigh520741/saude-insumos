@@ -41,20 +41,20 @@ Content-Type: application/json
 @tokenCidada = {{cidada.response.body.token}}
 @tokenGestor = {{gestor.response.body.token}}
 
-### Onde tem insulina? (200: disponível primeiro, em falta por último)
-GET {{api}}/disponibilidade?item=insulina
-Authorization: Bearer {{tokenCidada}}
-
-### Busca sem informar o item (400)
+### Tela inicial do app: todas as unidades, cada uma com o que tem disponível (200)
 GET {{api}}/disponibilidade
 Authorization: Bearer {{tokenCidada}}
 
-### Estoque completo da unidade 1 (200)
-GET {{api}}/unidades/1/estoque
+### Onde tem insulina? Só as unidades que têm agora (200)
+GET {{api}}/disponibilidade?busca=insulina
+Authorization: Bearer {{tokenCidada}}
+
+### Tela de detalhe: unidade 2 com o estoque completo, inclusive o que está em falta (200)
+GET {{api}}/unidades/2/disponibilidade
 Authorization: Bearer {{tokenCidada}}
 
 ### Gestor da unidade 1 atualiza o estoque 2, Paracetamol da unidade 1 (200)
-PUT {{api}}/estoques/2
+PATCH {{api}}/estoques/2
 Content-Type: application/json
 Authorization: Bearer {{tokenGestor}}
 
@@ -63,7 +63,7 @@ Authorization: Bearer {{tokenGestor}}
 }
 
 ### Gestor da unidade 1 tentando alterar o estoque 9, que é da unidade 2 (403)
-PUT {{api}}/estoques/9
+PATCH {{api}}/estoques/9
 Content-Type: application/json
 Authorization: Bearer {{tokenGestor}}
 
@@ -72,7 +72,7 @@ Authorization: Bearer {{tokenGestor}}
 }
 
 ### Quantidade negativa (400)
-PUT {{api}}/estoques/2
+PATCH {{api}}/estoques/2
 Content-Type: application/json
 Authorization: Bearer {{tokenGestor}}
 
@@ -80,16 +80,21 @@ Authorization: Bearer {{tokenGestor}}
   "quantidade": -5
 }
 
-### Gestor coloca cesta básica (item 7) no estoque da unidade 1 (201)
-POST {{api}}/unidades/1/estoque
+### Gestor coloca leite em pó (item 8) no estoque da unidade 1 (201; repetir devolve 409)
+POST {{api}}/estoques
 Content-Type: application/json
 Authorization: Bearer {{tokenGestor}}
 
 {
-  "itemId": 7,
+  "unidadeId": 1,
+  "itemId": 8,
   "quantidade": 30,
   "quantidadeMinima": 10
 }
+
+### Gestor tira um item do estoque (troque o id pelo devolvido acima) (204)
+DELETE {{api}}/estoques/20
+Authorization: Bearer {{tokenGestor}}
 
 ### Dados do usuário logado (200)
 GET {{api}}/auth/eu
@@ -155,11 +160,15 @@ X-Chave-Dispositivo: chave-falsa
 }
 
 ### Gestor da unidade 1 vê os alertas abertos da sua unidade (200)
-GET {{api}}/alertas?status=ABERTO
+GET {{api}}/alertas
 Authorization: Bearer {{tokenGestor}}
 
-### Gestor resolve o alerta (troque o id pelo da lista acima) (200)
-POST {{api}}/alertas/4/resolver
+### Histórico: abertos e já resolvidos (200)
+GET {{api}}/alertas?incluirResolvidos=true
+Authorization: Bearer {{tokenGestor}}
+
+### Gestor resolve o alerta (troque o id pelo da lista acima) (200; repetir devolve 409)
+PUT {{api}}/alertas/4/resolver
 Content-Type: application/json
 Authorization: Bearer {{tokenGestor}}
 
@@ -310,3 +319,11 @@ Authorization: Bearer {{tokenAdmin}}
   "senha": "Senha@123",
   "perfil": "GESTOR"
 }
+
+### Admin remove um usuário (troque o id pelo do gestor criado acima) (204)
+DELETE {{api}}/usuarios/6
+Authorization: Bearer {{tokenAdmin}}
+
+### Admin tentando remover a própria conta (409)
+DELETE {{api}}/usuarios/1
+Authorization: Bearer {{tokenAdmin}}

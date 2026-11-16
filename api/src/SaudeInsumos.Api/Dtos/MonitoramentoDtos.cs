@@ -42,12 +42,19 @@ public class ResolverAlertaRequest
     public string? Observacao { get; init => field = value?.Trim(); }
 }
 
+// Resposta plana, como o app Android consome: os dados do sensor vêm no próprio alerta.
 /// <summary>Ocorrência aberta quando uma leitura saiu da faixa segura.</summary>
 /// <param name="Id">Id do alerta.</param>
 /// <param name="Status">ABERTO ou RESOLVIDO.</param>
 /// <param name="Tipo">ACIMA_DO_LIMITE ou ABAIXO_DO_LIMITE.</param>
-/// <param name="Sensor">Sensor, local e faixa segura.</param>
+/// <param name="SensorCodigo">Código do sensor (ex.: UBS01-GEL-TEMP).</param>
+/// <param name="SensorTipo">TEMPERATURA (°C) ou UMIDADE (%).</param>
+/// <param name="SensorLocal">Onde o sensor fica (ex.: geladeira de vacinas).</param>
+/// <param name="UnidadeId">Unidade onde o sensor está.</param>
+/// <param name="UnidadeNome">Nome da unidade.</param>
 /// <param name="ValorLido">Valor da leitura que abriu o alerta.</param>
+/// <param name="LimiteMinimo">Início da faixa segura do sensor.</param>
+/// <param name="LimiteMaximo">Fim da faixa segura do sensor.</param>
 /// <param name="AbertoEm">Quando o alerta foi aberto (UTC).</param>
 /// <param name="ResolvidoEm">Quando foi resolvido (UTC), se já foi.</param>
 /// <param name="ResolvidoPor">Nome de quem resolveu.</param>
@@ -56,23 +63,22 @@ public record AlertaResponse(
     int Id,
     StatusAlerta Status,
     TipoAlerta Tipo,
-    SensorResumo Sensor,
+    string SensorCodigo,
+    TipoSensor SensorTipo,
+    string SensorLocal,
+    int UnidadeId,
+    string UnidadeNome,
     decimal ValorLido,
+    decimal LimiteMinimo,
+    decimal LimiteMaximo,
     DateTime AbertoEm,
     DateTime? ResolvidoEm,
     string? ResolvidoPor,
     string? Observacao)
 {
     public static AlertaResponse De(Alerta a) => new(
-        a.Id, a.Status, a.Tipo, SensorResumo.De(a.Sensor), a.Leitura.Valor,
+        a.Id, a.Status, a.Tipo,
+        a.Sensor.Codigo, a.Sensor.Tipo, a.Sensor.Local, a.Sensor.UnidadeId, a.Sensor.Unidade.Nome,
+        a.Leitura.Valor, a.Sensor.LimiteMinimo, a.Sensor.LimiteMaximo,
         a.AbertoEm, a.ResolvidoEm, a.ResolvidoPor?.Nome, a.Observacao);
-}
-
-/// <summary>Sensor, onde fica e qual a faixa segura.</summary>
-public record SensorResumo(
-    int Id, string Codigo, TipoSensor Tipo, string Local,
-    decimal LimiteMinimo, decimal LimiteMaximo, int UnidadeId, string Unidade)
-{
-    public static SensorResumo De(Sensor s) => new(
-        s.Id, s.Codigo, s.Tipo, s.Local, s.LimiteMinimo, s.LimiteMaximo, s.UnidadeId, s.Unidade.Nome);
 }

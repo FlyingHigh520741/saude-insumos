@@ -10,6 +10,7 @@ public interface IUsuarioService
     Task<List<UsuarioResponse>> ListarAsync(PerfilUsuario? perfil);
     Task<UsuarioResponse> ObterAsync(int id);
     Task<UsuarioResponse> CriarAsync(NovoUsuarioRequest request);
+    Task RemoverAsync(int id, int solicitanteId);
 }
 
 /// <summary>Gestão de usuários pelo admin. É a única forma de criar gestores e admins.</summary>
@@ -52,5 +53,17 @@ public class UsuarioService(IUsuarioRepository usuarios, IUnidadeRepository unid
 
         await usuarios.AdicionarAsync(usuario);
         return UsuarioResponse.De(usuario);
+    }
+
+    public async Task RemoverAsync(int id, int solicitanteId)
+    {
+        // Impede o admin de se apagar por engano e deixar o sistema sem administrador
+        if (id == solicitanteId)
+            throw new ConflitoException("Você não pode remover a própria conta.");
+
+        var usuario = await usuarios.ObterPorIdAsync(id)
+            ?? throw new NaoEncontradoException($"Usuário {id} não encontrado.");
+
+        await usuarios.RemoverAsync(usuario);
     }
 }

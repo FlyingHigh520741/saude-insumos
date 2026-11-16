@@ -7,21 +7,21 @@ namespace SaudeInsumos.Api.Services;
 
 public interface IAlertaService
 {
-    Task<List<AlertaResponse>> ListarAsync(StatusAlerta? status, Solicitante solicitante);
+    Task<List<AlertaResponse>> ListarAsync(bool incluirResolvidos, Solicitante solicitante);
     Task<AlertaResponse> ResolverAsync(int id, ResolverAlertaRequest request, int usuarioId, Solicitante solicitante);
 }
 
 public class AlertaService(IAlertaRepository alertas) : IAlertaService
 {
     /// <summary>Admin vê os alertas de todas as unidades; gestor, só os da própria.</summary>
-    public async Task<List<AlertaResponse>> ListarAsync(StatusAlerta? status, Solicitante solicitante)
+    public async Task<List<AlertaResponse>> ListarAsync(bool incluirResolvidos, Solicitante solicitante)
     {
         // Sem unidade e sem ser admin, não vê nada (nunca "todas as unidades" por engano)
         if (!solicitante.EhAdmin && solicitante.UnidadeId is null)
             throw new AcessoNegadoException("Seu usuário não está vinculado a uma unidade.");
 
         var unidade = solicitante.EhAdmin ? null : solicitante.UnidadeId;
-        var lista = await alertas.ListarAsync(unidade, status);
+        var lista = await alertas.ListarAsync(unidade, incluirResolvidos);
         return lista.Select(AlertaResponse.De).ToList();
     }
 

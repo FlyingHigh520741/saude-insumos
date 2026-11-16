@@ -38,4 +38,15 @@ public class UsuariosController(IUsuarioService service) : ControllerBase
         var criado = await service.CriarAsync(request);
         return CreatedAtAction(nameof(Obter), new { id = criado.Id }, criado);
     }
+
+    /// <summary>Remove um usuário. O admin não pode remover a própria conta (409).</summary>
+    [HttpDelete("{id:int}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Remover(int id)
+    {
+        await service.RemoverAsync(id, User.Id());
+        return NoContent();
+    }
 }

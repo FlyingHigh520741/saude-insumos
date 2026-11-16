@@ -15,15 +15,16 @@ namespace SaudeInsumos.Api.Controllers;
 [Produces("application/json")]
 public class AlertasController(IAlertaService service) : ControllerBase
 {
-    /// <summary>Lista os alertas: abertos primeiro, mais recentes antes.</summary>
-    /// <param name="status">ABERTO ou RESOLVIDO. Sem filtro, traz os dois.</param>
+    /// <summary>Lista os alertas em aberto, os mais recentes primeiro.</summary>
+    /// <remarks>Por padrão vêm só os que ainda pedem ação. O histórico vem com <c>incluirResolvidos=true</c>.</remarks>
+    /// <param name="incluirResolvidos">Inclui os alertas já resolvidos, depois dos abertos.</param>
     [HttpGet]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public async Task<ActionResult<List<AlertaResponse>>> Listar([FromQuery] StatusAlerta? status) =>
-        Ok(await service.ListarAsync(status, Solicitante()));
+    public async Task<ActionResult<List<AlertaResponse>>> Listar([FromQuery] bool incluirResolvidos = false) =>
+        Ok(await service.ListarAsync(incluirResolvidos, Solicitante()));
 
     /// <summary>Marca o alerta como resolvido, com o que foi feito.</summary>
-    [HttpPost("{id:int}/resolver")]
+    [HttpPut("{id:int}/resolver")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
