@@ -14,8 +14,6 @@ namespace SaudeInsumos.Api.Controllers;
 [Produces("application/json")]
 public class EstoquesController(IEstoqueService service) : ControllerBase
 {
-    private const string GestorOuAdmin = Perfis.Gestor + "," + Perfis.Admin;
-
     /// <summary>Onde encontrar um item: unidades que o têm, com situação e hora da última atualização.</summary>
     /// <remarks>Ordem: disponível, baixo e por último em falta; com mais quantidade primeiro.</remarks>
     /// <param name="item">Parte do nome do item, sem diferenciar maiúsculas (ex.: "insulina").</param>
@@ -37,7 +35,7 @@ public class EstoquesController(IEstoqueService service) : ControllerBase
     /// <summary>Atualiza a quantidade de um item no estoque.</summary>
     /// <remarks>Gestor só altera a própria unidade (outra unidade devolve 403). Admin altera qualquer uma.</remarks>
     [HttpPut("api/estoques/{id:int}")]
-    [Authorize(Roles = GestorOuAdmin)]
+    [Authorize(Roles = Perfis.GestorOuAdmin)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -47,7 +45,7 @@ public class EstoquesController(IEstoqueService service) : ControllerBase
     /// <summary>Coloca no estoque da unidade um item que ela ainda não tinha.</summary>
     /// <remarks>Gestor só na própria unidade. Item que já está no estoque devolve 409.</remarks>
     [HttpPost("api/unidades/{unidadeId:int}/estoque")]
-    [Authorize(Roles = GestorOuAdmin)]
+    [Authorize(Roles = Perfis.GestorOuAdmin)]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

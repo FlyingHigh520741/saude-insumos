@@ -42,6 +42,10 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IUsuarioService, UsuarioService>();
 builder.Services.AddScoped<IEstoqueRepository, EstoqueRepository>();
 builder.Services.AddScoped<IEstoqueService, EstoqueService>();
+builder.Services.AddScoped<ILeituraRepository, LeituraRepository>();
+builder.Services.AddScoped<IAlertaRepository, AlertaRepository>();
+builder.Services.AddScoped<ILeituraService, LeituraService>();
+builder.Services.AddScoped<IAlertaService, AlertaService>();
 builder.Services.AddSingleton<IGeradorDeToken, GeradorDeToken>();
 
 // ---------------------------------------------------------------------------

@@ -127,6 +127,50 @@ Content-Type: application/json
   "senha": "abcdefgh"
 }
 
+### Sensor envia leitura normal: geladeira da UBS 1 a 5 °C (201, dentro da faixa)
+POST {{api}}/leituras
+Content-Type: application/json
+X-Chave-Dispositivo: dev-UBS01-GEL-TEMP
+
+{
+  "valor": 5.0
+}
+
+### Geladeira esquentou: 9,4 °C passa do máximo de 8 °C (201, abre alerta)
+POST {{api}}/leituras
+Content-Type: application/json
+X-Chave-Dispositivo: dev-UBS01-GEL-TEMP
+
+{
+  "valor": 9.4
+}
+
+### Chave de dispositivo errada (401)
+POST {{api}}/leituras
+Content-Type: application/json
+X-Chave-Dispositivo: chave-falsa
+
+{
+  "valor": 5.0
+}
+
+### Gestor da unidade 1 vê os alertas abertos da sua unidade (200)
+GET {{api}}/alertas?status=ABERTO
+Authorization: Bearer {{tokenGestor}}
+
+### Gestor resolve o alerta (troque o id pelo da lista acima) (200)
+POST {{api}}/alertas/4/resolver
+Content-Type: application/json
+Authorization: Bearer {{tokenGestor}}
+
+{
+  "observacao": "Porta da geladeira encostada. Fechada e vacinas conferidas."
+}
+
+### Cidadã tentando ver alertas (403)
+GET {{api}}/alertas
+Authorization: Bearer {{tokenCidada}}
+
 ### Lista as unidades ativas (200, qualquer perfil)
 GET {{api}}/unidades
 Authorization: Bearer {{tokenCidada}}

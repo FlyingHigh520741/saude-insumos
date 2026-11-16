@@ -29,8 +29,13 @@ Parte 5 da entrega · Segurança, item 02 (controle de acesso)
 | `GET /api/unidades/{id}/estoque` | 401 | ✅ | ✅ | ✅ |
 | `PUT /api/estoques/{id}` | 401 | ❌ | ✅ só a própria unidade | ✅ |
 | `POST /api/unidades/{id}/estoque` | 401 | ❌ | ✅ só a própria unidade | ✅ |
+| `GET /api/alertas` | 401 | ❌ | ✅ só os da própria unidade | ✅ todos |
+| `POST /api/alertas/{id}/resolver` | 401 | ❌ | ✅ só a própria unidade | ✅ |
+| `POST /api/leituras` | 🔑 chave do dispositivo | — | — | — |
 
-**Gestor de outra unidade.** O perfil GESTOR passa pela checagem de perfil, mas o service confere se o estoque pertence à unidade que está no token dele (`unidade_id`). Se não pertencer, a resposta é 403 "Você só pode alterar o estoque da sua unidade." Os alertas (issue #11) seguirão a mesma regra.
+**Gestor de outra unidade.** O perfil GESTOR passa pela checagem de perfil, mas o service confere se o estoque ou o alerta pertence à unidade que está no token dele (`unidade_id`). Se não pertencer, a resposta é 403. A regra fica num lugar só (`Services/Solicitante.cs`).
+
+**Sensores.** `POST /api/leituras` não usa login de usuário: cada sensor envia a própria chave no cabeçalho `X-Chave-Dispositivo`. O banco guarda só o hash SHA-256 da chave; chave ausente ou errada gera 401.
 
 ## Como funciona no código
 

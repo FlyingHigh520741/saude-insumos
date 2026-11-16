@@ -5,11 +5,6 @@ using SaudeInsumos.Api.Repositories;
 
 namespace SaudeInsumos.Api.Services;
 
-/// <summary>Quem está pedindo a alteração. O controller monta a partir do token.</summary>
-/// <param name="EhAdmin">Admin altera o estoque de qualquer unidade.</param>
-/// <param name="UnidadeId">Unidade do gestor. Nulo para admin e cidadão.</param>
-public record Solicitante(bool EhAdmin, int? UnidadeId);
-
 public interface IEstoqueService
 {
     Task<List<DisponibilidadeResponse>> BuscarDisponibilidadeAsync(string item);
@@ -23,6 +18,8 @@ public class EstoqueService(
     IUnidadeRepository unidades,
     IItemRepository itens) : IEstoqueService
 {
+    private const string SoSuaUnidade = "Você só pode alterar o estoque da sua unidade.";
+
     /// <summary>
     /// "Onde encontro este item?" Primeiro as unidades onde há o item (disponível, depois baixo),
     /// com mais quantidade antes; por último as unidades onde está em falta.
@@ -52,7 +49,7 @@ public class EstoqueService(
         var estoque = await estoques.ObterPorIdAsync(id)
             ?? throw new NaoEncontradoException($"Estoque {id} não encontrado.");
 
-        GarantirQuePodeAlterar(estoque.UnidadeId, solicitante);
+        solicitante.GarantirAcessoA(estoque.UnidadeId, SoSuaUnidade);
 
         estoque.Quantidade = request.Quantidade!.Value;
         if (request.QuantidadeMinima is int minima)
@@ -69,7 +66,7 @@ public class EstoqueService(
         if (await unidades.ObterPorIdAsync(unidadeId) is null)
             throw new NaoEncontradoException($"Unidade {unidadeId} não encontrada.");
 
-        GarantirQuePodeAlterar(unidadeId, solicitante);
+        solicitante.GarantirAcessoA(unidadeId, SoSuaUnidade);
 
         var item = await itens.ObterPorIdAsync(request.ItemId!.Value)
             ?? throw new DadosInvalidosException($"O item {request.ItemId} não existe.");
@@ -89,12 +86,5 @@ public class EstoqueService(
 
         await estoques.AdicionarAsync(estoque);
         return EstoqueResponse.De(estoque);
-    }
-
-    /// <summary>Admin altera qualquer unidade; gestor, só a própria.</summary>
-    private static void GarantirQuePodeAlterar(int unidadeId, Solicitante solicitante)
-    {
-        if (!solicitante.EhAdmin && solicitante.UnidadeId != unidadeId)
-            throw new AcessoNegadoException("Você só pode alterar o estoque da sua unidade.");
     }
 }

@@ -14,6 +14,9 @@ public static class Perfis
     public const string Cidadao = "CIDADAO";
     public const string Gestor = "GESTOR";
     public const string Admin = "ADMIN";
+
+    /// <summary>Para [Authorize(Roles = Perfis.GestorOuAdmin)]: aceita qualquer um dos dois.</summary>
+    public const string GestorOuAdmin = Gestor + "," + Admin;
 }
 
 /// <summary>Atalhos para ler, nos controllers, quem é o usuário dono do token.</summary>
