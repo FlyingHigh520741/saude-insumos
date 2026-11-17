@@ -153,7 +153,13 @@ fun DetailScreen(api: Api, id: Int, canManage: Boolean, onBack: () -> Unit) {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                 Column(Modifier.weight(1f)) {
                                     Text(estoque.itemNome)
-                                    Text("${draftQuantities[estoque.id] ?: estoque.quantidade} ${estoque.unidadeMedida} — ${if (estoque.disponivel) "Disponível" else "Em falta"}")
+                                    val quantidade = draftQuantities[estoque.id]?.toIntOrNull() ?: estoque.quantidade
+                                    val situacao = when {
+                                        quantidade == 0 -> "EM FALTA"
+                                        quantidade <= estoque.quantidadeMinima -> "BAIXO"
+                                        else -> "Disponível"
+                                    }
+                                    Text("$quantidade ${estoque.unidadeMedida} — $situacao")
                                 }
                                 if (editing) {
                                     IconButton(onClick = { removeTarget = estoque }) {

@@ -14,6 +14,7 @@ interface Api {
     @PATCH("api/estoques/{id}") suspend fun atualizarEstoque(@Path("id") id: Int, @Body request: AtualizarEstoqueRequest): Estoque
     @POST("api/estoques") suspend fun adicionarEstoque(@Body request: AdicionarEstoqueRequest): Estoque
     @DELETE("api/estoques/{id}") suspend fun removerEstoque(@Path("id") id: Int)
+    @GET("api/unidades") suspend fun unidades(@Query("incluirInativas") incluirInativas: Boolean = false): List<Unidade>
     @POST("api/unidades") suspend fun criarUnidade(@Body request: UnidadeRequest): Unidade
     @GET("api/unidades/{id}") suspend fun unidade(@Path("id") id: Int): Unidade
     @PUT("api/unidades/{id}") suspend fun atualizarUnidade(@Path("id") id: Int, @Body request: UnidadeRequest): Unidade

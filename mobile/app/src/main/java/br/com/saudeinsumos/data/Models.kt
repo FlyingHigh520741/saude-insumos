@@ -14,7 +14,8 @@ data class Usuario(
 data class LoginResponse(val token: String, val usuario: Usuario)
 data class Estoque(
     val id: Int, val itemId: Int, val itemNome: String, val unidadeMedida: String,
-    val quantidade: Int, val quantidadeMinima: Int, val disponivel: Boolean, val atualizadoEm: String
+    val quantidade: Int, val quantidadeMinima: Int, val situacao: String = "DISPONIVEL",
+    val disponivel: Boolean, val atualizadoEm: String
 )
 data class Disponibilidade(
     val unidadeId: Int, val unidadeNome: String, val endereco: String, val bairro: String,
