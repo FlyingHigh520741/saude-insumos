@@ -192,7 +192,10 @@ O resultado da última execução está em [`docs/evidencias/testes-automatizado
 
 | Nome | RM |
 |---|---|
-| _a preencher_ | _a preencher_ |
+| Thamye | RM554605 |
+| Lucas | RM554725 |
+| Matheus | RM558801 |
+| Daniel | RM556275 |
 
 ## Vídeo pitch
 
