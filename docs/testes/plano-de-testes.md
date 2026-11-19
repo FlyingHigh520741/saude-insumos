@@ -65,8 +65,9 @@ Usuários do `seed.sql`, senha `Senha@123`: admin `admin@saudeinsumos.org`, gest
 | CT26 | Admin salva a unidade sem mexer no telefone | No app, abrir a unidade 2 e salvar | Telefone mantido | Falhou na 1ª execução (o telefone era apagado); passou depois da correção | Testes 15 e 17 |
 | CT27 | Botão "← Voltar" no app | Tocar no texto, no detalhe e no admin | Volta à tela anterior | Falhou na 1ª execução (ficava sob a barra de status); passou depois da correção | Testes 16 e 17 |
 | CT28 | App compila seguindo o README | `assembleDebug` com o projeto em `Área de Trabalho` | Build concluído | Falhou na 1ª execução (caminho com acento); passou depois da correção | Teste 21 |
+| CT29 | Alerta novo aparece sem sair da aba | Gestora com a aba Alertas aberta e vazia; o simulador abre um alerta na geladeira da UBS 1; ela puxa a lista para baixo | O alerta aparece; depois de resolvido, puxar de novo mostra "Nenhum alerta aberto." | Falhou na 1ª execução (a aba não tinha o gesto; era preciso sair e voltar); passou depois da correção | Testes 19 e 22 |
 
-**Resumo:** 28 casos, 14 deles de erro. Os 28 passam na versão atual; 4 falharam na primeira execução e foram corrigidos (CT25 a CT28). Os automatizados cobrem 23 casos com 44 testes; os outros 5 são do app e do simulador, testados à mão.
+**Resumo:** 29 casos, 14 deles de erro. Os 29 passam na versão atual; 5 falharam na primeira execução e foram corrigidos (CT25 a CT29). Os automatizados cobrem 23 casos com 44 testes; os outros 6 são do app e do simulador, testados à mão.
 
 ## Defeitos encontrados
 
@@ -76,7 +77,7 @@ Usuários do `seed.sql`, senha `Senha@123`: admin `admin@saudeinsumos.org`, gest
 | CT26 | Salvar a unidade pelo app apagava o telefone, porque a tela não enviava o campo | A tela passou a carregar e enviar o telefone, com validação |
 | CT27 | O "← Voltar" ficava por baixo da barra de status do Android e não respondia ao toque | As telas passaram a reservar o espaço das barras do sistema (`safeDrawingPadding`) |
 | CT28 | O plugin do Android recusa compilar em pasta com acento, comum no Windows ("Área de Trabalho") | `android.overridePathCheck=true` no `mobile/gradle.properties` |
+| CT29 | A aba Alertas só carregava ao abrir: um alerta novo não aparecia sem sair e voltar | "Puxar para atualizar" na aba Alertas, que funciona também com a lista vazia |
 
-**Observações ainda em aberto**, que não impedem o uso:
-- A aba **Alertas** do app não tem "puxar para atualizar": um alerta novo só aparece ao sair e voltar à aba (teste 19).
+**Observação ainda em aberto**, que não impede o uso:
 - No modo de configuração do admin, o botão flutuante cobre a ponta do botão "Criar nova unidade" quando a lista enche a tela (teste 21).

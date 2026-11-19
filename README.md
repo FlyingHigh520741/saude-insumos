@@ -160,8 +160,8 @@ Studio, selecione a pasta `mobile/` como projeto Gradle. No emulador, a API loca
 `mobile/app/build.gradle.kts` para o endereço da máquina na rede.
 
 O app oferece login/cadastro, busca de disponibilidade, detalhe da unidade com última
-atualização, pull-to-refresh, estados de carregamento/vazio/erro, gestão de estoque e
-alertas para gestores. Os endpoints de suporte são `/api/disponibilidade`,
+atualização, puxar para atualizar (na lista e nos alertas), estados de carregamento/vazio/erro,
+gestão de estoque e alertas para gestores. Os endpoints de suporte são `/api/disponibilidade`,
 `/api/unidades/{id}/disponibilidade`, `/api/estoques/{id}` e `/api/alertas`.
 
 ### 5. Testes

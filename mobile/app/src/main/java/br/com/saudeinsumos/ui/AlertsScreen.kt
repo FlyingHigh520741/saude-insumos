@@ -2,8 +2,11 @@ package br.com.saudeinsumos.ui
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
+import androidx.compose.material.ExperimentalMaterialApi
+import androidx.compose.material.pullrefresh.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import br.com.saudeinsumos.data.*
@@ -11,10 +14,12 @@ import br.com.saudeinsumos.network.Api
 import br.com.saudeinsumos.network.mensagemParaUsuario
 import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalMaterialApi::class)
 @Composable
 fun AlertsScreen(api: Api, gestor: Boolean, onHome: () -> Unit, onUser: () -> Unit) {
     var items by remember { mutableStateOf<List<Alerta>?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
+    var refreshing by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     fun load() {
         scope.launch {
@@ -23,10 +28,19 @@ fun AlertsScreen(api: Api, gestor: Boolean, onHome: () -> Unit, onUser: () -> Un
                 items = api.alertas()
             } catch (_: Exception) {
                 error = "Não foi possível carregar os alertas."
+            } finally {
+                refreshing = false
             }
         }
     }
     LaunchedEffect(Unit) { load() }
+
+    // Puxar a lista para baixo busca os alertas de novo: um alerta que o sensor acabou de abrir
+    // aparece sem precisar sair e voltar à aba
+    val refreshState = rememberPullRefreshState(
+        refreshing = refreshing,
+        onRefresh = { refreshing = true; load() }
+    )
 
     Scaffold(bottomBar = { AppBottomBar("alerts", gestor, onHome, { }, onUser) }) { padding ->
         Column(
@@ -38,11 +52,26 @@ fun AlertsScreen(api: Api, gestor: Boolean, onHome: () -> Unit, onUser: () -> Un
                 Text(it, color = MaterialTheme.colorScheme.error)
                 Button(onClick = { load() }) { Text("Tentar novamente") }
             }
-            items?.let { alertas ->
-                if (alertas.isEmpty()) {
-                    Text("Nenhum alerta aberto.")
-                } else {
-                    LazyColumn(Modifier.weight(1f)) {
+            // A lista existe mesmo vazia: é nela que o gesto de puxar funciona
+            Box(Modifier.weight(1f).fillMaxWidth().pullRefresh(refreshState)) {
+                LazyColumn(Modifier.fillMaxSize()) {
+                    val alertas = items
+                    if (alertas == null) {
+                        item {
+                            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                                CircularProgressIndicator()
+                            }
+                        }
+                    } else if (alertas.isEmpty()) {
+                        item { Text("Nenhum alerta aberto.") }
+                        item {
+                            Text(
+                                "Puxe para baixo para atualizar.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    } else {
                         items(alertas) { alerta ->
                             Card(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
                                 Column(Modifier.padding(12.dp)) {
@@ -63,7 +92,8 @@ fun AlertsScreen(api: Api, gestor: Boolean, onHome: () -> Unit, onUser: () -> Un
                         }
                     }
                 }
-            } ?: CircularProgressIndicator()
+                PullRefreshIndicator(refreshing, refreshState, Modifier.align(Alignment.TopCenter))
+            }
         }
     }
 }
