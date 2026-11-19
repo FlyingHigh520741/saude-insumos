@@ -186,7 +186,7 @@ O resultado da última execução está em [`docs/evidencias/testes-automatizado
 
 > Se a API estiver rodando (`dotnet run`) ao mesmo tempo, pare-a antes: no Windows ela trava o arquivo `SaudeInsumos.Api.dll` que o build dos testes precisa atualizar.
 
-**Plano de testes e evidências.** Os casos de teste, com cenário, entrada, saída esperada e status, e os prints e logs de cada execução estão em [`docs/evidencias/`](docs/evidencias/).
+**Plano de testes e evidências.** Os 28 casos de teste, com cenário, entrada, saída esperada e status, estão em [`docs/testes/plano-de-testes.md`](docs/testes/plano-de-testes.md). Os prints, logs e relatórios de cada execução estão em [`docs/evidencias/`](docs/evidencias/README.md).
 
 ## Integrantes
 
@@ -204,6 +204,7 @@ _Link público a preencher (YouTube, Drive ou Vimeo — testar em aba anônima).
 |---|---|
 | Claude (Anthropic), pelo Claude Code no VS Code | Planejamento das sprints e das issues do GitHub |
 | | Geração de código da API (C#) e dos scripts SQL, a partir das decisões do grupo sobre o domínio e as regras de negócio |
+| | Testes automatizados (xUnit), opções `--abaixo` e `--ciclos` do simulador IoT e execução dos testes manuais do app no emulador |
 | | Revisão de código, explicação de erros e sugestões de segurança |
 | | Redação de documentação (README, modelo de dados, permissões) |
 
