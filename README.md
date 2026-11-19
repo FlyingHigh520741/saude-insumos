@@ -34,7 +34,7 @@ Um domínio só: as entidades do banco são os recursos da API, e o app consome 
 |---|---|---|---|
 | [`database/`](database/) | 1 · Banco de dados | 2 | Diagrama ER, `schema.sql`, `seed.sql`, `consultas.sql` |
 | [`api/`](api/) | 2 · API RESTful + 5 · Segurança | 4 + 2 | ASP.NET Core, EF Core, JWT, Swagger |
-| [`api/`](api/) (projeto de testes) + [`docs/`](docs/) | 3 · Plano de testes | 2 | Testes automatizados, plano e evidências |
+| [`api/tests/`](api/tests/) + [`docs/evidencias/`](docs/evidencias/) | 3 · Plano de testes | 2 | Testes automatizados (xUnit), plano e evidências |
 | [`mobile/`](mobile/) | 4 · Frontend mobile | 3 | App Android em Jetpack Compose |
 | [`iot/`](iot/) | 6 · Simulação de IoT | 2 | Simulador dos sensores |
 | [`docs/`](docs/) | PDF de entregáveis | — | Diagramas, plano de testes, evidências |
@@ -166,7 +166,27 @@ alertas para gestores. Os endpoints de suporte são `/api/disponibilidade`,
 
 ### 5. Testes
 
-_A definir._
+**Automatizados (xUnit).** O projeto [`api/tests/SaudeInsumos.Tests`](api/tests/SaudeInsumos.Tests/) tem 44 testes: regras de negócio isoladas (situação do estoque, regra de alerta dos sensores, hash de senha) e testes de API que sobem a aplicação em memória e fazem as chamadas HTTP de verdade (login certo e errado, 401 sem token, 403 por perfil, 400 em dado inválido, 409 em duplicado, 429 no limite de tentativas, CRUD de unidades, estoque e o ciclo leitura → alerta → resolução).
+
+Os testes de API usam um banco **separado**, `saude_insumos_testes`, que eles mesmos apagam e recriam a cada execução com o `schema.sql` e o `seed.sql`. O banco `saude_insumos` não é tocado. Precisam só do PostgreSQL rodando e do `user-secrets` da seção 2 (o mesmo servidor e senha).
+
+```bash
+cd api
+dotnet test
+```
+
+Para gerar o relatório em HTML (abre no navegador):
+
+```bash
+cd api
+dotnet test --logger "html;LogFileName=relatorio-testes.html" --results-directory ../docs/evidencias/testes-automatizados
+```
+
+O resultado da última execução está em [`docs/evidencias/testes-automatizados/relatorio-testes.html`](docs/evidencias/testes-automatizados/relatorio-testes.html) e, em texto, em [`docs/evidencias/testes-automatizados.log`](docs/evidencias/testes-automatizados.log).
+
+> Se a API estiver rodando (`dotnet run`) ao mesmo tempo, pare-a antes: no Windows ela trava o arquivo `SaudeInsumos.Api.dll` que o build dos testes precisa atualizar.
+
+**Plano de testes e evidências.** Os casos de teste, com cenário, entrada, saída esperada e status, e os prints e logs de cada execução estão em [`docs/evidencias/`](docs/evidencias/).
 
 ## Integrantes
 
