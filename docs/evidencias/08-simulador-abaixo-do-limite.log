@@ -1,0 +1,27 @@
+Simulador iniciado. Ctrl+C para parar.
+Modo falha: UBS02-GEL-TEMP vai sair da faixa segura (abaixo do mínimo).
+UBS01-GEL-TEMP   TEMPERATURA    4.51 °C
+UBS01-FARM-UMID  UMIDADE       40.40 %
+UBS02-GEL-TEMP   TEMPERATURA    0.85 °C  <-- FORA DA FAIXA  🚨 ALERTA ABERTO #11
+UBS02-FARM-TEMP  TEMPERATURA   22.24 °C
+ONG03-DEP-TEMP   TEMPERATURA   19.10 °C
+ONG03-DEP-UMID   UMIDADE       47.78 %
+--------------------------------------------
+UBS01-GEL-TEMP   TEMPERATURA    3.79 °C
+UBS01-FARM-UMID  UMIDADE       42.15 %
+UBS02-GEL-TEMP   TEMPERATURA    0.62 °C  <-- FORA DA FAIXA
+UBS02-FARM-TEMP  TEMPERATURA   18.76 °C
+ONG03-DEP-TEMP   TEMPERATURA   18.72 °C
+ONG03-DEP-UMID   UMIDADE       47.45 %
+--------------------------------------------
+UBS01-GEL-TEMP   TEMPERATURA    3.63 °C
+UBS01-FARM-UMID  UMIDADE       38.98 %
+UBS02-GEL-TEMP   TEMPERATURA    0.94 °C  <-- FORA DA FAIXA
+UBS02-FARM-TEMP  TEMPERATURA   23.50 °C
+ONG03-DEP-TEMP   TEMPERATURA   18.74 °C
+ONG03-DEP-UMID   UMIDADE       52.31 %
+--------------------------------------------
+Simulador encerrado.
+
+# Conferência na API (admin): GET /api/alertas, alerta 11
+{"id": 11, "status": "ABERTO", "tipo": "ABAIXO_DO_LIMITE", "sensorCodigo": "UBS02-GEL-TEMP", "sensorTipo": "TEMPERATURA", "sensorLocal": "Geladeira de vacinas e insulina", "unidadeId": 2, "unidadeNome": "UBS Jardim das Flores", "valorLido": 0.85, "limiteMinimo": 2.0, "limiteMaximo": 8.0, "abertoEm": "2026-11-19T01:00:57.177639Z", "resolvidoEm": null, "resolvidoPor": null, "observacao": null}

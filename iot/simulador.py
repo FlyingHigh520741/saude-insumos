@@ -1,5 +1,6 @@
-import random 
-import time 
+import random
+import sys
+import time
 import argparse
 import json
 import urllib.error
@@ -18,8 +19,11 @@ INTERVALO_SEGUNDOS = 3
 API_URL = "http://localhost:5035/api/leituras"
 
 
-def gerar_valor(sensor, em_falha=False):
-    """Normal: perto do meio da faixa segura. Em falha: passa do máximo."""
+def gerar_valor(sensor, em_falha=False, abaixo=False):
+    """Normal: perto do meio da faixa segura. Em falha: passa do máximo (ou fica abaixo do mínimo)."""
+    if em_falha and abaixo:
+        # Simula geladeira desregulada congelando o conteúdo: de 1 a 3 abaixo do limite mínimo
+        return round(sensor["minimo"] - random.uniform(1, 3), 2)
     if em_falha:
         # Simula porta da geladeira aberta: de 1 a 3 acima do limite máximo
         return round(sensor["maximo"] + random.uniform(1, 3), 2)
@@ -54,25 +58,37 @@ def ler_argumentos():
     parser = argparse.ArgumentParser(description="Simulador dos sensores de temperatura e umidade.")
     parser.add_argument("--falha", metavar="CODIGO",
                         help="código do sensor que vai sair da faixa segura (ex.: UBS01-GEL-TEMP)")
+    parser.add_argument("--abaixo", action="store_true",
+                        help="com --falha: o sensor fica abaixo do mínimo em vez de acima do máximo")
+    parser.add_argument("--ciclos", type=int, metavar="N",
+                        help="para sozinho depois de N rodadas de leituras (sem isso, roda até Ctrl+C)")
     return parser.parse_args()
 
 
 def main():
+    # Garante que acentos e o emoji do alerta saiam certos mesmo com a saída redirecionada para arquivo
+    sys.stdout.reconfigure(encoding="utf-8")
     args = ler_argumentos()
     codigos = [s["codigo"] for s in SENSORES]
     if args.falha and args.falha not in codigos:
         print(f"Sensor '{args.falha}' não existe. Use um destes: {', '.join(codigos)}")
         return
+    if args.abaixo and not args.falha:
+        print("--abaixo só vale junto com --falha CODIGO.")
+        return
 
     print("Simulador iniciado. Ctrl+C para parar.")
     if args.falha:
-        print(f"Modo falha: {args.falha} vai sair da faixa segura.")
+        direcao = "abaixo do mínimo" if args.abaixo else "acima do máximo"
+        print(f"Modo falha: {args.falha} vai sair da faixa segura ({direcao}).")
 
+    ciclo = 0
     try:
-        while True:
+        while args.ciclos is None or ciclo < args.ciclos:
+            ciclo += 1
             for sensor in SENSORES:
                 em_falha = sensor["codigo"] == args.falha
-                valor = gerar_valor(sensor, em_falha)
+                valor = gerar_valor(sensor, em_falha, args.abaixo)
                 resposta = enviar_leitura(sensor, valor)
                 aviso = ""
                 if resposta is not None and not resposta["dentroDaFaixa"]:
@@ -82,10 +98,11 @@ def main():
                 print(f'{sensor["codigo"]:<16} {sensor["tipo"]:<12} {valor:>6.2f} {sensor["medida"]}{aviso}')
 
             print("-" * 44)
-            time.sleep(INTERVALO_SEGUNDOS)
+            if args.ciclos is None or ciclo < args.ciclos:
+                time.sleep(INTERVALO_SEGUNDOS)
+        print("Simulador encerrado.")
     except KeyboardInterrupt:
         print("\nSimulador encerrado.")
-
 
 
 if __name__ == "__main__":

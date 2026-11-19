@@ -49,6 +49,7 @@ Um domínio só: as entidades do banco são os recursos da API, e o app consome 
 |---|---|
 | PostgreSQL | 18 (funciona a partir da 14) |
 | .NET SDK | 10 |
+| Python (simulador IoT) | 3.13 (funciona a partir da 3.8) |
 
 ### 1. Banco de dados
 
@@ -133,7 +134,22 @@ Camadas, de fora para dentro: `Controllers` (HTTP) → `Services` (regras de neg
 
 ### 3. Simulador IoT
 
-_A definir._
+Seis sensores simulados (temperatura e umidade de geladeiras, farmácias e do depósito da ONG) enviam uma leitura a cada 3 segundos para `POST /api/leituras`. Quando uma leitura sai da faixa segura, a API abre um alerta que o gestor da unidade vê na aba **Alertas** do app. O simulador usa só a biblioteca padrão do Python, sem instalar nada.
+
+Com a API rodando, abra **outro terminal** na raiz do projeto:
+
+```bash
+python iot/simulador.py                                   # todos os sensores dentro da faixa (Ctrl+C para parar)
+python iot/simulador.py --falha UBS01-GEL-TEMP            # a geladeira da UBS 1 passa de 8 °C e abre um alerta
+python iot/simulador.py --falha UBS02-GEL-TEMP --abaixo   # a geladeira da UBS 2 cai abaixo de 2 °C
+python iot/simulador.py --falha ONG03-DEP-UMID --ciclos 3 # 3 rodadas e para sozinho
+```
+
+> No Windows, se `python` não for reconhecido, use `py` no lugar.
+
+Cada linha mostra o sensor, o valor e, quando for o caso, `FORA DA FAIXA` e `ALERTA ABERTO #n`. Leituras seguidas fora da faixa não duplicam o alerta. Para ver o alerta no app, entre como `gestor.ubs@saudeinsumos.org` e abra a aba **Alertas**.
+
+Qual sensor, o que mede, de onde vem cada faixa segura e como a leitura vira alerta: [`docs/iot/sensores.md`](docs/iot/sensores.md).
 
 ### 4. App mobile
 
