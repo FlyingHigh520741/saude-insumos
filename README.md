@@ -199,7 +199,7 @@ O resultado da última execução está em [`docs/evidencias/testes-automatizado
 
 ## Vídeo pitch
 
-_Link público a preencher (YouTube, Drive ou Vimeo — testar em aba anônima)._
+https://youtu.be/63AwWxjpKxk
 
 ## Uso de IA generativa
 
