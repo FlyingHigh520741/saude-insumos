@@ -193,7 +193,7 @@ O resultado da última execução está em [`docs/evidencias/testes-automatizado
 | Nome | RM |
 |---|---|
 | Thamye | RM554605 |
-| Lucas | RM554725 |
+| Lucas | RM554724 |
 | Matheus | RM558801 |
 | Daniel | RM556275 |
 
